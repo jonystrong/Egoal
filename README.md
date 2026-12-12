@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Eagoal-EMS 前端开发手册
 
 > 本文档基于当前工作区源码逐文件分析编写，面向新加入项目的开发者，说明工程结构、各目录/模块的职责、页面与路由的映射关系、公共基础设施的使用方式，以及当前已知的待办与问题。
@@ -597,3 +598,7 @@ export const getXxxList = (params?: { type?: string }) =>
 | 系统设置密码 | 123456 | `views/Setting/index.vue` |
 | 设备设置密码（代码实际值） | 654221 | `views/DeviceSetting/index.vue:260` |
 | 趋势三档粒度 | `s10`（10 分钟）/ `s60`（1 小时）/ `d24`（24 小时聚合） | `api/trend.ts` / `utils/trend-buffer.ts` |
+=======
+# Egoal
+The frontend project of energy storage system large screen
+>>>>>>> 792dc1b3ff77f65e6d8898faf7caab9dd5d5a2a6
