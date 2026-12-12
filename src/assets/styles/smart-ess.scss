@@ -1,0 +1,1416 @@
+/* ============================================================
+   ESS 储能详情页样式（.ess-root 命名空间，不影响 EMS）
+   ============================================================ */
+.ess-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  /* 让出全局顶栏高度（与 EMS 一致），内容从顶栏下沿开始 */
+  padding: var(--header-h) clamp(14px, 1.5vw, 28px) clamp(12px, 1.6vh, 20px);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  background-color: var(--bg-0);
+  background-image:
+    linear-gradient(rgba(70, 140, 170, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 140, 170, 0.038) 1px, transparent 1px),
+    radial-gradient(ellipse at 16% 0%, rgba(20, 122, 134, 0.16), transparent 42%),
+    radial-gradient(ellipse at 86% 26%, rgba(31, 95, 168, 0.12), transparent 44%);
+  background-size:
+    48px 48px,
+    48px 48px,
+    100% 100%,
+    100% 100%;
+}
+
+.ess-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 返回 / 柜体切换 / BMS 状态：内容区顶部工具条（全局顶栏与 EMS 保持同一） */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+  background: rgba(53, 224, 208, 0.07);
+  border: 1px solid rgba(53, 224, 208, 0.34);
+  color: var(--cyan);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  transition: all 0.25s var(--ease-out);
+}
+.back-btn:hover {
+  background: rgba(53, 224, 208, 0.16);
+  box-shadow: 0 0 18px -6px var(--cyan);
+}
+.back-btn b {
+  font-size: 14px;
+  line-height: 1;
+}
+.vline {
+  width: 1px;
+  height: 20px;
+  background: var(--line-mid);
+  flex-shrink: 0;
+}
+.cab-select {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* 柜体切换：Element Plus 下拉（样式见 element-plus.scss 全局皮肤） */
+.cab-select .el-select {
+  width: clamp(180px, 13vw, 250px);
+}
+.ess-root .sysbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  border: none;
+  background: none;
+  padding: 0;
+  clip-path: none;
+}
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(70, 214, 154, 0.55);
+  animation: pulse 2.2s infinite;
+}
+.ess-root .sysbar b {
+  color: var(--cyan);
+  font-family: var(--font-num);
+}
+/* 三栏主体 */
+.ess-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: clamp(10px, 0.9vw, 16px);
+  /* 左右辅助栏保持足够分量，与中栏均衡；中栏只取剩余宽度 */
+  grid-template-columns: clamp(288px, 22vw, 430px) minmax(0, 1fr) clamp(290px, 22vw, 420px);
+  padding-top: clamp(8px, 1.2vh, 14px);
+}
+
+/*
+ * 布局修复：grid/flex item 默认 min-width:auto，会取内部 nowrap 内容的 min-content 宽度。
+ * 左栏面板标题/副标题/运行模式按钮均不换行，最小宽度约 469px，超出 422px 的网格列，
+ * 结果面板溢出 47px 压住中栏。这里把三栏与面板的最小宽度基线归零，
+ * 让列宽严格由 grid-template-columns 决定；内容溢出交由下方各条目的收缩规则处理。
+ */
+.ess-main > .column,
+.ess-root .column > .panel {
+  min-width: 0;
+}
+.ess-root .column--left {
+  /* 三块：设备信息自适应高；实时 SOC 与电量统计按 0.72:1 分配剩余，SOC 加高、曲线图收矮 */
+  grid-template-rows: auto minmax(0, 0.72fr) minmax(0, 1fr);
+}
+.ess-root .column--center {
+  /* 柜体视图为主（约 3 : 1），功率曲线压为辅助小图 */
+  grid-template-rows: 1.9fr 0.6fr;
+}
+.ess-root .column--right {
+  grid-template-rows: auto 1fr 1.05fr;
+}
+.ess-root .panel__head {
+  height: clamp(36px, 4.2vh, 46px);
+  background: linear-gradient(90deg, rgba(28, 68, 94, 0.34), transparent 72%);
+
+  /* 窄栏下标题组与状态提示允许收缩，避免把面板撑破（两端对齐保持不变） */
+  .panel__title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .panel__hint {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+  }
+}
+.ess-root .panel__title h3 {
+  font-size: clamp(14px, 1.05vw, 18px);
+  font-weight: 600;
+  /* 中文标题收紧字距，长标题在窄侧栏里更稳 */
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ess-root .panel__title em {
+  font-family: var(--font-num);
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  color: var(--dim);
+  white-space: nowrap;
+  /* 英文副标题为装饰信息，空间紧张时优先收缩并省略 */
+  flex: 0 2 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 左右为窄侧栏：装饰性英文副标题隐藏后，中文标题与状态提示均可完整显示 */
+.ess-root .column--left .panel__title em,
+.ess-root .column--right .panel__title em {
+  display: none;
+}
+.ess-root .panel__ord {
+  font-size: 12px;
+  flex: none;
+}
+.ess-root .panel__hint {
+  font-size: 10.5px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ess-root .panel__body {
+  overflow: hidden;
+}
+
+/* 柜体信息卡 */
+.info-card {
+  padding: clamp(11px, 1.4vh, 16px) clamp(12px, 1vw, 18px);
+}
+.crumb {
+  font-size: 10.5px;
+  color: var(--dim);
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+.crumb b {
+  color: var(--cyan);
+  font-weight: 500;
+}
+.info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.info-head h2 {
+  font-size: clamp(18px, 1.45vw, 24px);
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  white-space: nowrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  border: 1px solid rgba(53, 224, 208, 0.4);
+  color: var(--cyan);
+  background: rgba(53, 224, 208, 0.08);
+  white-space: nowrap;
+}
+.badge.warn {
+  color: var(--amber);
+  border-color: rgba(255, 182, 72, 0.4);
+  background: rgba(255, 182, 72, 0.08);
+}
+.badge i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+}
+.cab-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.cab-meta b {
+  font-family: var(--font-num);
+  color: var(--text);
+  font-size: 12.5px;
+  margin-left: 4px;
+}
+.mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+.mode-btns {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line-mid);
+}
+.mode-btns button {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 4px;
+  background: rgba(12, 32, 52, 0.5);
+  border: 0;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.25s var(--ease-out);
+}
+.mode-btns button:last-child {
+  border-right: 0;
+}
+.mode-btns button:hover {
+  color: var(--cyan);
+}
+.mode-btns button.active {
+  background: rgba(53, 224, 208, 0.16);
+  color: var(--cyan);
+  box-shadow: inset 0 -2px 0 var(--cyan);
+}
+
+/* KPI 卡 */
+.ekpi {
+  position: relative;
+  padding: clamp(9px, 1.2vh, 14px) clamp(12px, 1vw, 17px);
+  overflow: hidden;
+  min-height: 0;
+  background: linear-gradient(150deg, rgba(18, 44, 68, 0.92), rgba(9, 22, 38, 0.92));
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.ekpi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 34px;
+  background: var(--ac);
+  box-shadow: 0 0 14px var(--ac);
+}
+.ekpi::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -50px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ac), transparent 68%);
+  opacity: 0.08;
+}
+/* KPI 信号色走令牌，亮暗主题自动切换 */
+.ekpi--soc {
+  --ac: var(--cyan);
+}
+.ekpi--power {
+  --ac: var(--blue);
+}
+.ekpi--cap {
+  --ac: var(--green);
+}
+.ekpi--flow {
+  --ac: var(--amber);
+}
+.ekpi__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+.ekpi__top span {
+  font-family: var(--font-num);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--dim);
+}
+.ekpi__main {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.ekpi__main b {
+  font-family: var(--font-num);
+  font-size: clamp(28px, 2.35vw, 40px);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 20px color-mix(in srgb, var(--ac) 40%, transparent);
+}
+.ekpi__main em {
+  font-style: normal;
+  font-size: 13.5px;
+  color: var(--ac);
+}
+.ekpi__foot {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.ekpi__foot b {
+  font-family: var(--font-num);
+  color: var(--text);
+  font-weight: 500;
+  margin-left: 3px;
+}
+.soc-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+/* 左栏实时 SOC 面板加高后，内容垂直居中；电池尺寸收紧，电池与右侧信息列保持宽松留白 */
+.ess-root .panel--soc .panel__body {
+  justify-content: center;
+}
+/* 电池整体向面板中部靠拢，避免贴死左缘；上下留出随屏高缩放的呼吸间隙 */
+.ess-root .panel--soc .soc-batt {
+  margin-left: clamp(20px, 1vw, 18px);
+  padding-block: clamp(4px, 1.2vh, 10px);
+}
+.ess-root .panel--soc .soc-batt__val {
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+/* 状态胶囊里的功率数字跟随胶囊字号，不放大到侧栏 b 的 16.5px */
+.ess-root .panel--soc .soc-side .soc-state {
+  font-size: 13px;
+}
+.ess-root .panel--soc .soc-side .soc-state b {
+  font-size: 13.5px;
+}
+.ess-root .panel--soc .soc-side {
+  gap: 10px;
+  font-size: 14px;
+}
+.ess-root .panel--soc .soc-side b {
+  font-size: 16.5px;
+}
+/* 实时 SOC 竖式电池：10 格电芯自下而上点亮，边界格半亮；
+   电芯色经 --soc-c 分段（<10% 红 / 10–80% 琥珀 / >80% 绿），数值居电池最上方 */
+.soc-batt {
+  --soc-c: var(--amber);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 数值与电池的间距随屏高缩放（clamp 兜底极小/极大屏） */
+  gap: clamp(6px, 1vh, 12px);
+  flex-shrink: 0;
+}
+.soc-batt--low {
+  --soc-c: var(--red);
+}
+.soc-batt--high {
+  --soc-c: var(--green);
+}
+.soc-batt__val {
+  font-family: var(--font-num);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 16px color-mix(in srgb, var(--soc-c) 45%, transparent);
+}
+/* 百分号按 em 相对缩放并做上标，与数字同行 */
+.soc-batt__val i {
+  font-style: normal;
+  font-size: 0.45em;
+  color: var(--soc-c);
+  margin-left: 2px;
+  vertical-align: 0.6em;
+}
+.soc-batt__svg {
+  display: block;
+  /* 按高度定尺寸（宽度随 48:104 视窗比自适应）：高度随屏高线性收缩（数值+间隙占约 40px），
+     矮屏电池随之变矮，避免面板体垂直居中后被 overflow 裁切 */
+  height: clamp(72px, calc(16vh - 42px), 118px);
+  width: auto;
+}
+.soc-batt__cap {
+  fill: var(--line-mid);
+}
+.soc-batt__shell {
+  fill: color-mix(in srgb, var(--surface-3) 55%, transparent);
+  stroke: var(--line-mid);
+  stroke-width: 1.5;
+}
+.soc-batt__cell {
+  fill: color-mix(in srgb, var(--line) 62%, transparent);
+  transition:
+    fill 0.35s,
+    opacity 0.35s;
+}
+.soc-batt__cell.is-on {
+  fill: var(--soc-c);
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--soc-c) 60%, transparent));
+}
+.soc-batt__cell.is-part {
+  fill: var(--soc-c);
+  opacity: 0.4;
+}
+/* 充放电状态描述：色随工作模式（充电=琥珀 / 放电=青 / 待机=蓝灰），语义与柜体 --cab-c 一致 */
+.soc-side .soc-state {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+}
+.soc-side .soc-state--grid-dch {
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+}
+.soc-side .soc-state--standby {
+  color: var(--slate);
+  background: color-mix(in srgb, var(--slate) 14%, transparent);
+  border-color: color-mix(in srgb, var(--slate) 40%, transparent);
+}
+.soc-side .soc-state__arrow {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.soc-side .soc-state__arrow svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.soc-side .soc-state b {
+  font-family: var(--font-num);
+  color: inherit;
+}
+.soc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  min-width: 0;
+  flex: 1;
+}
+.soc-side div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.soc-side b {
+  font-family: var(--font-num);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  color: var(--blue);
+}
+
+/* 能量流拓扑 */
+.flow-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.flow-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 7 9;
+  animation: flowDash 1.1s linear infinite;
+}
+.flow-line--slow {
+  animation-duration: 1.8s;
+}
+/* 电缆底槽 / 三条流向连线 / 箭头 / 节点色条：颜色全走令牌，亮暗自动切换 */
+.flow-track {
+  fill: none;
+  stroke: var(--line);
+}
+.flow-line--pv {
+  stroke: var(--amber);
+}
+.flow-line--grid {
+  stroke: var(--blue);
+}
+.flow-line--load {
+  stroke: var(--cyan);
+}
+.flow-arrow {
+  fill: var(--cyan);
+}
+/* 柜体侧数据输出端口：发光小圆点（连线起点，数据由柜体流向信息卡） */
+.flow-port {
+  fill: var(--cyan);
+  filter: drop-shadow(0 0 4px var(--cyan));
+}
+.flow-node__bar--pv {
+  fill: var(--amber);
+}
+.flow-node__bar--grid {
+  fill: var(--blue);
+}
+.flow-node__bar--load {
+  fill: var(--green);
+}
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.flow-node rect {
+  fill: #0c2034;
+  stroke: rgba(88, 150, 186, 0.4);
+}
+.flow-node text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--text);
+}
+
+/* 信息卡整卡可点击（点击打开该子系统详情抽屉）：透明热区兜底覆盖整卡（含 CardFrame
+   空白处），hover / 键盘聚焦提亮整卡提示可点击 */
+.flow-card {
+  cursor: pointer;
+  outline: none;
+  transition: filter 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.18);
+  }
+
+  .flow-card__hit {
+    fill: transparent;
+    stroke: none;
+  }
+}
+
+/* ============================================================
+   储能柜主体（盒语言 1:1 对齐 EMS 能源柜 CabinetCard，见 smart.scss .cab）
+   切角机身 / 状态色顶线 / LED 呼吸灯 / BMS 扫描屏 / 模组格 / 柜底铭牌 / 3D 侧板；
+   状态色 --cab-c：放电=青（EMS 运行色）/ 充电=琥珀（页面充电语义）/ 待机=蓝灰
+   ============================================================ */
+.ess-cab {
+  --cab-c: var(--cyan);
+}
+.ess-cab--dch {
+  --cab-c: var(--cyan);
+}
+.ess-cab--chg {
+  --cab-c: var(--amber);
+}
+.ess-cab--stb {
+  --cab-c: var(--slate);
+}
+/* 3D 侧板：右后侧厚度（EMS .cab__side） */
+.ess-cab .cab-side {
+  fill: url('#cabSide');
+  stroke: rgba(105, 164, 196, 0.22);
+}
+/* 机身：暗色渐变 + 切角外形 + 落影（EMS .cab__body） */
+.ess-cab .cab-body {
+  fill: url('#cabBody');
+  stroke: rgba(105, 164, 196, 0.35);
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.5));
+}
+/* 状态色顶线：向右渐隐（EMS .cab__body::before） */
+.ess-cab .cab-topline {
+  fill: none;
+  stroke: url('#cabTop');
+  stroke-width: 2;
+}
+.ess-cab .cab-top-a {
+  stop-color: var(--cab-c);
+}
+.ess-cab .cab-top-b {
+  stop-color: var(--cab-c);
+  stop-opacity: 0;
+}
+/* LED 呼吸灯：状态色 + 辉光（EMS .cab__led，复用全局 ledBlink 关键帧） */
+.ess-cab .cab-led {
+  fill: var(--cab-c);
+  filter: drop-shadow(0 0 5px var(--cab-c));
+  animation: ledBlink 2.4s ease-in-out infinite;
+}
+.ess-cab text {
+  font-family: var(--font-sans);
+}
+/* 顶部铭牌：LED + 运行状态（柜名与面板标题重复，不再展示） */
+.ess-cab .cab-state {
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  fill: var(--cab-c);
+}
+/* BMS 扫描屏：暗底 + 扫描线 + 状态色辉光大数（EMS .cab__screen） */
+.ess-cab .cab-screen__bg {
+  fill: url('#cabScreen');
+  stroke: rgba(53, 224, 208, 0.16);
+}
+.ess-cab .cab-screen__scan {
+  fill: url('#cabScan');
+  pointer-events: none;
+}
+.ess-cab .cab-screen__label {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  fill: var(--dim);
+}
+.ess-cab .cab-screen__val {
+  font-family: var(--font-num);
+  font-size: 16.5px;
+  font-weight: 700;
+  fill: var(--cab-c);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cab-c) 50%, transparent);
+}
+.ess-cab .cab-screen__unit {
+  font-size: 9px;
+  opacity: 0.8;
+}
+.ess-cab .cab-screen__tag {
+  font-family: var(--font-num);
+  font-size: 8px;
+  letter-spacing: 1px;
+  fill: var(--dim);
+}
+/* 电量液位柱：随 SOC 填充，状态色 + 辉光 */
+.ess-cab .cab-gauge__cap {
+  fill: rgba(140, 168, 191, 0.45);
+}
+.ess-cab .cab-gauge__frame {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(140, 168, 191, 0.4);
+}
+.ess-cab .cab-gauge__fill {
+  fill: var(--cab-c);
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--cab-c));
+}
+/* 电池模组区：在位=状态色发光格（顶条发光，同 EMS .cab__meter），离位=虚线灰格 */
+.ess-cab .cab-zone {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  fill: var(--dim);
+}
+.ess-cab .cab-cell--on rect {
+  fill: color-mix(in srgb, var(--cab-c) 14%, transparent);
+  stroke: color-mix(in srgb, var(--cab-c) 45%, transparent);
+}
+.ess-cab .cab-cell--off rect {
+  fill: rgba(9, 22, 36, 0.6);
+  stroke: var(--line-mid);
+  stroke-dasharray: 3 2;
+}
+.ess-cab .cab-cell--on rect.cab-cell__bar {
+  fill: var(--cab-c);
+  filter: drop-shadow(0 0 5px var(--cab-c));
+}
+.ess-cab .cab-cell--on text {
+  font-family: var(--font-num);
+  font-size: 7px;
+  fill: var(--text);
+  opacity: 0.75;
+}
+.ess-cab .cab-cell--off text {
+  font-family: var(--font-num);
+  font-size: 7px;
+  fill: var(--dim);
+  opacity: 0.55;
+}
+/* PCS / 液冷仓：暗色沉槽 + 状态色数值 */
+.ess-cab .cab-bay rect {
+  fill: rgba(9, 22, 36, 0.85);
+  stroke: rgba(105, 164, 196, 0.22);
+}
+.ess-cab .cab-bay .bay-label {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  fill: var(--dim);
+}
+.ess-cab .cab-bay .bay-val {
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--cab-c);
+}
+.ess-cab .cab-bay .bay-val--txt {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  fill: var(--text);
+}
+/* 柜底铭牌：编号 + 容量（EMS .cab__foot） */
+.ess-cab .cab-foot__code {
+  font-family: var(--font-num);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  fill: var(--dim);
+}
+.ess-cab .cab-foot__cap {
+  font-family: var(--font-num);
+  font-size: 8.5px;
+  fill: var(--muted);
+}
+
+/* 信息卡文字：盒装饰见公共组件 CardFrame.vue，这里只管标题/状态/标签/数值 */
+.flow-card__rule {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+.flow-node .flow-card__title {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.flow-node .flow-card__state {
+  font-size: 9px;
+  fill: var(--green);
+}
+.flow-node .flow-card__state--warn {
+  fill: var(--amber);
+}
+.flow-node .flow-card__label {
+  font-size: 9px;
+  fill: var(--dim);
+}
+.flow-node .flow-card__value {
+  font-family: var(--font-num);
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* 左侧语义色条：保持完整到卡片底边 */
+.flow-node rect.flow-node__bar--pv {
+  fill: var(--amber);
+}
+.flow-node rect.flow-node__bar--grid {
+  fill: var(--blue);
+}
+.flow-node rect.flow-node__bar--load {
+  fill: var(--green);
+}
+
+/* 柜体总览条：面板顶部一排独立盒子，值文字按语义配色 */
+.ov-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(8px, 0.7vw, 12px);
+  margin-bottom: clamp(8px, 1vh, 12px);
+  flex-shrink: 0;
+}
+.ov-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: clamp(6px, 0.8vh, 9px) clamp(8px, 0.7vw, 11px);
+  background: rgba(12, 32, 52, 0.5);
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+.ov-box span {
+  font-size: 10.5px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-box b {
+  font-family: var(--font-num);
+  font-size: clamp(13.5px, 1.1vw, 17px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 值文字语义色：走令牌，亮暗主题自动切换 */
+.ov-cyan {
+  color: var(--cyan);
+}
+.ov-green {
+  color: var(--green);
+}
+.ov-amber {
+  color: var(--amber);
+}
+.ov-slate {
+  color: var(--muted);
+}
+.ov-text {
+  color: var(--text);
+}
+/* 电量统计：三小 KPI 并排（复用总览条盒子） */
+.ov-strip--kpi3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ov-box b i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+/* 左栏设备信息：键值行（对齐方案 D .kv，虚线分隔） */
+.kv-rows {
+  display: flex;
+  flex-direction: column;
+}
+.kv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  font-size: 14.5px;
+  border-bottom: 1px dashed var(--line);
+}
+.kv-row:last-child {
+  border-bottom: 0;
+}
+.kv-row span {
+  color: var(--muted);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kv-row b {
+  flex: none;
+  font-family: var(--font-num);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* SOH 健康度绿色高亮 */
+.soc-side b.g {
+  color: var(--green);
+}
+
+/* 电池簇 */
+.cluster-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.cluster-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend-dot2 {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-dot2--cyan {
+  background: var(--cyan);
+}
+.legend-dot2--amber {
+  background: var(--amber);
+}
+.legend-dot2--slate {
+  background: var(--slate);
+}
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: clamp(6px, 0.6vw, 10px);
+  flex: 1;
+  min-height: 0;
+}
+.cluster {
+  position: relative;
+  padding: clamp(7px, 0.9vh, 11px) clamp(8px, 0.6vw, 11px);
+  cursor: pointer;
+  min-height: 0;
+  background: linear-gradient(150deg, rgba(16, 40, 62, 0.8), rgba(8, 22, 36, 0.9));
+  border: 1px solid var(--line);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: all 0.3s var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cluster:hover,
+.cluster.active {
+  border-color: var(--cc);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cc) 35%, transparent),
+    0 0 20px -8px color-mix(in srgb, var(--cc) 50%, transparent);
+  transform: translateY(-2px);
+}
+.cluster:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.cluster__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-num);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+.cluster__head i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cc);
+  box-shadow: 0 0 7px var(--cc);
+}
+.cluster__soc {
+  font-family: var(--font-num);
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 700;
+  color: var(--cc);
+  line-height: 1.1;
+  margin: 4px 0;
+}
+.cluster__soc small {
+  font-size: 8px;
+  color: var(--dim);
+  margin-left: 2px;
+}
+.cluster__bar {
+  height: 3px;
+  background: rgba(120, 160, 190, 0.14);
+}
+.cluster__bar i {
+  display: block;
+  height: 100%;
+  background: var(--cc);
+  box-shadow: 0 0 8px var(--cc);
+}
+.cluster__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--font-num);
+  font-size: 8.5px;
+  color: var(--dim);
+}
+.cluster-detail {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-mid);
+  background: rgba(9, 26, 42, 0.6);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cluster-detail > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cluster-detail span {
+  font-size: 8.5px;
+  color: var(--dim);
+}
+.cluster-detail b {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* 电芯参数 */
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.param {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: rgba(12, 32, 52, 0.5);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.param span {
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.param b {
+  font-family: var(--font-num);
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 600;
+}
+.param b em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+.param b.ok {
+  color: var(--green);
+}
+.temp-bar {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+.temp-bar__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.temp-bar__track {
+  height: 6px;
+  /* 温度色阶走令牌，亮暗主题自动加深 */
+  background: linear-gradient(90deg, var(--blue), var(--cyan) 40%, var(--amber) 75%, var(--red));
+  position: relative;
+}
+.temp-bar__mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  background: #fff;
+  box-shadow: 0 0 7px #fff;
+}
+
+/* 功率/温度趋势 */
+.trend-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+.trend-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.trend-legend i {
+  width: 12px;
+  height: 2px;
+  display: inline-block;
+}
+.trend-svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: block;
+}
+
+/* 事件日志 */
+.log-table {
+  width: 100%;
+  /* sticky 表头在 collapse 模型下滚动会丢边框，用 separate + 零间距等效 */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11.5px;
+  table-layout: fixed;
+}
+.log-table th {
+  text-align: left;
+  padding: 10px 10px;
+  color: var(--dim);
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--line-mid);
+}
+.log-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log-table tr:last-child td {
+  border-bottom: 0;
+}
+.log-table td:first-child {
+  font-family: var(--font-num);
+  color: var(--dim);
+}
+/* 故障编码列：数字字体 + 主文本色 */
+.log-table td:nth-child(2) {
+  font-family: var(--font-num);
+  color: var(--text);
+}
+/* 告警事件：表体滚动、表头吸附（容器占满面板剩余高度） */
+.ess-root .log-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-mid) transparent;
+}
+.ess-root .log-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.ess-root .log-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-mid);
+  border-radius: 3px;
+}
+.ess-root .log-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ess-root .log-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+}
+
+/* 内容区顶部工具条：返回 / 柜体切换 居左，BMS 状态居右，与下方三栏同宽对齐 */
+.ess-toolbar {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0 10px;
+}
+
+/* ============================================================
+   亮色主题覆盖（开关见 utils/theme.ts；令牌映射在 smart.scss 亮色段落）
+   ============================================================ */
+html:not(.dark) {
+  .ess-root {
+    background-color: var(--bg-0);
+    background-image:
+      linear-gradient(rgba(30, 90, 140, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 90, 140, 0.04) 1px, transparent 1px),
+      radial-gradient(ellipse at 16% 0%, rgba(11, 143, 136, 0.1), transparent 42%),
+      radial-gradient(ellipse at 86% 26%, rgba(37, 99, 235, 0.08), transparent 44%);
+  }
+  .ekpi {
+    background: linear-gradient(150deg, #ffffff, #f0f6fa);
+  }
+  .ekpi__main b {
+    color: var(--text);
+  }
+  .mode-btns button {
+    background: rgba(30, 90, 140, 0.06);
+    border-right-color: var(--line);
+  }
+  .mode-btns button.active {
+    background: rgba(11, 143, 136, 0.14);
+  }
+
+  /* 实时能量流信息卡：左侧语义色条保持主题色（不再被白底规则压成白色） */
+
+  /* 储能柜主体：柜体是"设备"，与 EMS .cab 一致保持暗色机身，内部令牌重钉为暗色画布值 */
+  .ess-cab {
+    --text: #dcebf6;
+    --muted: #8ca8bf;
+    --dim: #93b0cd;
+    --line-mid: rgba(88, 176, 190, 0.3);
+    --cyan: #35e0d0;
+    --amber: #ffb648;
+    --slate: #5d7d99;
+  }
+
+  .cluster {
+    background: linear-gradient(150deg, #ffffff, #eef5fa);
+  }
+  .cluster-detail {
+    background: rgba(30, 90, 140, 0.05);
+    border-color: var(--line-mid);
+  }
+  .param {
+    background: rgba(30, 90, 140, 0.05);
+  }
+  .ov-box {
+    background: rgba(30, 90, 140, 0.05);
+  }
+
+  /* SOC 电池顶部数值：白字转深色 */
+  .soc-batt__val {
+    color: var(--text);
+  }
+}
+
+/* ============================================================
+   柜体信息卡详情抽屉（点击柜体两侧 BMS / PCS / 液冷信息卡打开）
+   面板语言对齐设备设置页详情抽屉：头部渐变条收口 + 主读数大数 + 双列字段网格；
+   append-to-body 传送至 body，故写在全局样式而非组件 scoped
+   ============================================================ */
+.ess-drawer {
+  max-width: 100vw;
+
+  .el-drawer__header {
+    margin-bottom: 0;
+    padding: 0.85rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(28, 68, 94, 0.42), rgba(20, 44, 68, 0.08));
+  }
+  .el-drawer__body {
+    padding: 1.1rem 1.2rem;
+  }
+  .el-drawer__close-btn {
+    color: var(--ui-text-2);
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--cyan);
+    }
+  }
+}
+
+.ess-drawer__head {
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-family: var(--ui-font-disp);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ui-text);
+  }
+  em {
+    display: block;
+    margin-top: 0.15rem;
+    font-style: normal;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    color: var(--ui-text-3);
+  }
+}
+
+.ess-drawer__value {
+  margin-bottom: 1rem;
+  font-family: var(--ui-font-disp);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-accent);
+}
+
+.ess-dgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+
+  > div {
+    min-width: 0;
+    padding: 0.7rem 0.75rem;
+    background: var(--ui-well);
+    border: 1px solid var(--ui-line);
+    border-radius: 2px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--ui-text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  b {
+    font-family: var(--ui-font-disp);
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-text);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 亮色主题：抽屉头部渐变转浅色（面板渐变语言同 html:not(.dark) .panel） */
+html:not(.dark) {
+  .ess-drawer {
+    .el-drawer__header {
+      background: linear-gradient(90deg, rgba(30, 90, 140, 0.09), rgba(30, 90, 140, 0.02));
+    }
+  }
+}
+
+/* 窄屏：抽屉宽度自适应，字段防溢出 */
+@media (max-width: 420px) {
+  .ess-drawer {
+    width: 100vw !important;
+  }
+  .ess-dgrid {
+    grid-template-columns: 1fr;
+  }
+}

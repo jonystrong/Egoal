@@ -1,0 +1,1467 @@
+/* ============================================================
+   智慧能源大屏 · 设计令牌与全局样式（参考 WorkBuddy 设计稿 1:1 移植）
+   暗黑工业科技风 / 深墨蓝基底 + 青绿能量流 + 琥珀告警
+   供 EMS（及后续 ESS）大屏页共用；令牌名与 --ui-* 互不冲突
+   ============================================================ */
+:root {
+  --bg-0: #050b14;
+  --bg-1: #081321;
+  --surface-1: #0c1a2c;
+  --surface-2: #102239;
+  --surface-3: #142b45;
+  --line: rgba(88, 150, 186, 0.16);
+  --line-mid: rgba(88, 176, 190, 0.3);
+  --line-hot: rgba(53, 224, 208, 0.62);
+
+  --cyan: #35e0d0;
+  --cyan-soft: #8ef6e9;
+  --cyan-deep: #127a78;
+  --blue: #4d92ff;
+  --amber: #ffb648;
+  --red: #ff6b7a;
+  --slate: #5d7d99;
+  --green: #46d69a;
+
+  --text: #dcebf6;
+  --muted: #8ca8bf;
+  /* 暗色下次级文字亮度提升（原 #5b7892 偏暗不便观察，两轮提亮至 #93b0cd） */
+  --dim: #93b0cd;
+
+  --font-sans: 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
+  --font-num: 'Bahnschrift', 'DIN Alternate', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============ 大屏根容器（EMS 页挂载点） ============ */
+.smart-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  /* 让出顶部栏高度，主体三栏从顶栏下沿开始 */
+  padding: var(--header-h) clamp(16px, 1.55vw, 30px) clamp(12px, 2.2vh, 24px);
+  background: linear-gradient(180deg, #060f1c 0%, #050b14 100%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+/* ============ 背景层 ============ */
+.bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(70, 140, 170, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 140, 170, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.bg__glow {
+  position: absolute;
+  width: 900px;
+  height: 700px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.16;
+}
+.bg__glow--left {
+  left: -260px;
+  top: 120px;
+  background: radial-gradient(circle, #147a86 0%, transparent 68%);
+}
+.bg__glow--right {
+  right: -280px;
+  bottom: 40px;
+  background: radial-gradient(circle, #1f5fa8 0%, transparent 68%);
+}
+.bg__beam {
+  position: absolute;
+  left: 50%;
+  top: -220px;
+  width: 720px;
+  height: 900px;
+  transform: translateX(-50%) rotate(18deg);
+  background: linear-gradient(180deg, rgba(53, 224, 208, 0.055), transparent 70%);
+  filter: blur(24px);
+}
+.bg__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(2, 6, 12, 0.72) 100%);
+}
+
+/* ============ 顶部栏（全局 Header 引用） ============ */
+.topbar {
+  position: relative;
+  z-index: 3;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.77vw, 34px);
+  /* 两端对齐：品牌区贴左缘、控制组贴右缘（原居中簇两侧留白过大）；
+     内边距与 EMS / ESS 内容区一致，顶栏元素与下方三栏边线对齐 */
+  padding-inline: clamp(14px, 1.5vw, 28px);
+  background: linear-gradient(180deg, rgba(16, 40, 64, 0.55) 0%, rgba(10, 24, 40, 0.12) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--line-hot) 22%,
+    var(--cyan) 50%,
+    var(--line-hot) 78%,
+    transparent
+  );
+  opacity: 0.75;
+}
+.topbar__wing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.topbar__wing span {
+  display: block;
+  height: 3px;
+  background: var(--cyan);
+  opacity: 0.55;
+}
+.topbar__wing span:nth-child(1) {
+  width: 26px;
+}
+.topbar__wing span:nth-child(2) {
+  width: 12px;
+  opacity: 0.3;
+}
+.topbar__wing span:nth-child(3) {
+  width: 5px;
+  opacity: 0.18;
+}
+.topbar__wing--right {
+  transform: scaleX(-1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.83vw, 16px);
+  /* 吃掉剩余空间：右侧控制组与右翼标被推到右缘 */
+  margin-right: auto;
+}
+.brand__mark {
+  width: clamp(36px, 2.6vw, 50px);
+  height: clamp(36px, 2.6vw, 50px);
+  color: var(--cyan);
+  filter: drop-shadow(0 0 10px rgba(53, 224, 208, 0.45));
+}
+.brand__mark svg {
+  width: 100%;
+  height: 100%;
+}
+.brand__text h1 {
+  font-size: clamp(21px, 1.56vw, 30px);
+  font-weight: 700;
+  letter-spacing: clamp(2px, 0.26vw, 5px);
+  line-height: 1.15;
+  background: linear-gradient(180deg, #ffffff 0%, #a9e9e4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand__text p {
+  font-family: var(--font-num);
+  font-size: clamp(8px, 0.52vw, 10px);
+  letter-spacing: clamp(1.5px, 0.17vw, 3.2px);
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.sysbar {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.52vw, 10px);
+  padding: clamp(5px, 0.55vh, 8px) clamp(160px, 10.94vw, 18px);
+  // border: 1px solid var(--line);
+  // background: rgba(9, 26, 42, 0.5);
+  // clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  font-size: clamp(10px, 0.62vw, 12px);
+}
+.sysbar__pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(70, 214, 154, 0.55);
+  animation: pulse 2.2s infinite;
+}
+.sysbar__pulse--tiny {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(70, 214, 154, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(70, 214, 154, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(70, 214, 154, 0);
+  }
+}
+.sysbar__label {
+  color: var(--green);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.sysbar__sep {
+  width: 1px;
+  height: 12px;
+  background: var(--line-mid);
+  margin: 0 4px;
+}
+.sysbar__muted {
+  color: var(--muted);
+}
+.sysbar__muted b {
+  font-family: var(--font-num);
+  color: var(--cyan);
+  font-size: 13px;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.15vw, 22px);
+}
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: clamp(10px, 0.62vw, 12px);
+}
+.weather svg {
+  width: clamp(18px, 1.15vw, 22px);
+  height: clamp(18px, 1.15vw, 22px);
+  color: var(--cyan);
+}
+.weather b {
+  font-family: var(--font-num);
+  color: var(--text);
+  font-size: clamp(12px, 0.73vw, 14px);
+  margin-left: 3px;
+}
+.clockbox {
+  text-align: right;
+  min-width: clamp(150px, 9.9vw, 190px);
+}
+.clockbox__date {
+  font-size: clamp(10px, 0.62vw, 12px);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.clockbox__time {
+  font-family: var(--font-num);
+  font-size: clamp(18px, 1.4vw, 27px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 主体三栏 ============ */
+.layout {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(272px, 21vw, 420px) minmax(0, 1fr) clamp(272px, 21vw, 420px);
+  gap: clamp(10px, 0.94vw, 18px);
+  padding-top: clamp(10px, 1.7vh, 18px);
+}
+.column {
+  display: grid;
+  min-height: 0;
+  gap: clamp(10px, 1.48vh, 16px);
+}
+.column--left {
+  grid-template-rows: 1.08fr 1fr 1fr;
+}
+.column--right {
+  grid-template-rows: 1.12fr 1.12fr 1fr;
+}
+/* 中栏：总览 KPI + 站级能量流单线图 + 功率与 SOC 趋势（单线图需要更高画布） */
+.column--center {
+  grid-template-rows: clamp(104px, 12.2vh, 132px) minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(10px, 1.48vh, 16px);
+}
+
+/* ============ 通用面板 ============ */
+.panel {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, rgba(16, 36, 58, 0.92) 0%, rgba(9, 22, 38, 0.94) 100%);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025),
+    0 14px 32px -20px rgba(0, 0, 0, 0.85);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) left top / 16px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) left top / 2px 16px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) right bottom / 16px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) right bottom / 2px 16px no-repeat;
+  opacity: 0.58;
+}
+.panel__head {
+  flex-shrink: 0;
+  height: clamp(36px, 4.1vh, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(11px, 0.83vw, 16px) 0 clamp(10px, 0.73vw, 14px);
+  background: linear-gradient(90deg, rgba(28, 68, 94, 0.42), rgba(20, 44, 68, 0.08));
+  border-bottom: 1px solid var(--line);
+}
+.panel__head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 92px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+}
+.panel__title {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+/* 标题前的信号竖条（中栏单线图 / 趋势模块） */
+.panel__bar {
+  align-self: center;
+  width: 3px;
+  height: 14px;
+  flex: none;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+/* 标题右侧的实时状态标 */
+.panel__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(9px, 0.57vw, 11px);
+  color: var(--muted);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.panel__live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2.2s infinite;
+}
+.panel__ord {
+  font-family: var(--font-num);
+  font-size: clamp(9px, 0.57vw, 11px);
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 1px;
+  opacity: 0.85;
+}
+.panel__title h2 {
+  font-size: clamp(13px, 0.83vw, 16px);
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: var(--text);
+}
+.panel__en {
+  font-family: var(--font-num);
+  font-size: clamp(7px, 0.44vw, 8.5px);
+  letter-spacing: 1.4px;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.panel__unit {
+  font-size: clamp(9px, 0.57vw, 11px);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.panel__body {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(9px, 1.2vh, 13px) clamp(11px, 0.83vw, 16px);
+  display: flex;
+  flex-direction: column;
+}
+.panel__body--split {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.panel__foot {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.panel__foot--link {
+  cursor: pointer;
+  color: var(--cyan);
+  justify-content: flex-end;
+  gap: 8px;
+}
+.panel__foot--link b {
+  font-size: 15px;
+}
+.panel__foottxt {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.inline-b {
+  font-family: var(--font-num);
+  color: var(--cyan);
+  font-size: 12.5px;
+  margin-left: 3px;
+}
+
+.legend {
+  display: flex;
+  gap: clamp(10px, 0.83vw, 16px);
+  font-size: clamp(9px, 0.55vw, 10.5px);
+  color: var(--muted);
+}
+.legend--inline {
+  margin-bottom: 4px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.legend__dot--cyan {
+  background: var(--cyan);
+  box-shadow: 0 0 7px rgba(53, 224, 208, 0.5);
+}
+.legend__dot--slate {
+  background: var(--slate);
+}
+.legend__dot--amber {
+  background: var(--amber);
+  box-shadow: 0 0 7px rgba(255, 182, 72, 0.45);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--line-mid);
+  color: var(--muted);
+}
+.tag--cyan {
+  color: var(--cyan);
+  border-color: rgba(53, 224, 208, 0.35);
+  background: rgba(53, 224, 208, 0.07);
+}
+
+.chart {
+  position: relative;
+  min-height: 0;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ============ 左栏：趋势 / 占比 / 排名 ============ */
+.chart--trend {
+  flex: 1;
+  min-height: clamp(96px, 12vh, 130px);
+}
+.statline {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.statline > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 9px;
+  border-left: 2px solid rgba(53, 224, 208, 0.4);
+}
+.statline span {
+  font-size: 10px;
+  color: var(--dim);
+}
+.statline b {
+  font-family: var(--font-num);
+  font-size: clamp(13px, 0.83vw, 16px);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chart--donut {
+  width: clamp(132px, 9vw, 172px);
+  height: clamp(132px, 9vw, 172px);
+  flex-shrink: 0;
+}
+.donut__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.donut__center b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: clamp(21px, 1.4vw, 27px);
+  color: var(--text);
+  line-height: 1;
+}
+.donut__center span {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.5px;
+}
+.source-list {
+  list-style: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.source-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.source-list .src-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(10px, 0.6vw, 11.5px);
+}
+.source-list .src-top span {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.source-list .src-top b {
+  font-family: var(--font-num);
+  font-size: clamp(11px, 0.68vw, 13px);
+  color: var(--text);
+}
+.source-list .src-bar {
+  height: 4px;
+  background: rgba(120, 160, 190, 0.12);
+}
+.source-list .src-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+
+.chart--bars {
+  flex: 1;
+  min-height: clamp(112px, 14vh, 150px);
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: clamp(50px, 3.2vw, 62px) 1fr clamp(38px, 2.4vw, 46px);
+  align-items: center;
+  gap: 7px;
+  margin-bottom: clamp(8px, 1.02vh, 11px);
+}
+.bar-row__name {
+  font-size: clamp(9px, 0.57vw, 11px);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bar-row__track {
+  position: relative;
+  height: 12px;
+  background: rgba(120, 160, 190, 0.09);
+}
+.bar-row__track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(53, 224, 208, 0.28), var(--cyan));
+  box-shadow: 0 0 10px rgba(53, 224, 208, 0.32);
+  transform-origin: left;
+  animation: barGrow 1.1s var(--ease-out) both;
+}
+.bar-row__track i::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--cyan-soft);
+}
+.bar-row__val {
+  font-family: var(--font-num);
+  font-size: clamp(10px, 0.65vw, 12.5px);
+  color: var(--text);
+  text-align: right;
+}
+.bar-row--alert .bar-row__track i {
+  background: linear-gradient(90deg, rgba(255, 182, 72, 0.25), var(--amber));
+  box-shadow: 0 0 10px rgba(255, 182, 72, 0.3);
+}
+.bar-row--alert .bar-row__track i::after {
+  background: #ffd79b;
+}
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ============ 顶部总览卡 ============ */
+.overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  min-height: 0;
+}
+.ovcard {
+  position: relative;
+  padding: clamp(11px, 1.48vh, 16px) clamp(12px, 0.94vw, 18px) clamp(8px, 1.1vh, 12px);
+  background: linear-gradient(150deg, rgba(18, 44, 68, 0.92), rgba(9, 22, 38, 0.92));
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ovcard::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 46px;
+  background: var(--accent, var(--cyan));
+  box-shadow: 0 0 14px var(--accent, var(--cyan));
+}
+.ovcard::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -60px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent, var(--cyan)), transparent 68%);
+  opacity: 0.1;
+}
+/* 卡片信号色走令牌，亮暗主题自动切换 */
+.ovcard--energy {
+  --accent: var(--cyan);
+}
+.ovcard--power {
+  --accent: var(--blue);
+}
+.ovcard--eff {
+  --accent: var(--amber);
+}
+.ovcard__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ovcard__label {
+  font-size: clamp(10px, 0.68vw, 13px);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.ovcard__badge {
+  font-family: var(--font-num);
+  font-size: clamp(7px, 0.42vw, 8px);
+  letter-spacing: 1.4px;
+  color: var(--dim);
+}
+.ovcard__value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+.ovcard__value b {
+  font-family: var(--font-num);
+  font-size: clamp(27px, 2.08vw, 40px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.ovcard__value em {
+  font-style: normal;
+  font-size: clamp(10px, 0.68vw, 13px);
+  color: var(--accent);
+}
+.ovcard__bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(9px, 0.57vw, 11px);
+  color: var(--muted);
+}
+.delta {
+  font-family: var(--font-num);
+  font-size: 12px;
+  padding: 2px 6px;
+}
+.delta--down {
+  color: var(--green);
+  background: rgba(70, 214, 154, 0.1);
+}
+.delta--up {
+  color: var(--amber);
+  background: rgba(255, 182, 72, 0.1);
+}
+.spark {
+  margin-left: auto;
+  width: clamp(64px, 4.8vw, 92px);
+  height: clamp(20px, 2.4vh, 26px);
+  opacity: 0.9;
+}
+.spark svg {
+  width: 100%;
+  height: 100%;
+}
+.ring {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.ovcard__sub {
+  white-space: nowrap;
+}
+
+/* ============ 能源控制柜卡片（单线图电池簇内缩放 / 弹窗原尺寸共用） ============ */
+.cab {
+  position: relative;
+  width: clamp(92px, 6.9vw, 132px);
+  height: 100%;
+  max-height: clamp(180px, 22.6vh, 244px);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.45s var(--ease-out),
+    filter 0.3s ease;
+  outline: none;
+}
+.cab:hover,
+.cab:focus-visible {
+  transform: translateY(-8px) scale(1.03);
+  filter: brightness(1.12);
+}
+.cab:focus-visible .cab__body {
+  border-color: var(--cyan);
+}
+
+.cab__body {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(105, 164, 196, 0.35);
+  background: linear-gradient(158deg, #173650 0%, #0d2034 42%, #091727 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset -14px 0 26px -18px rgba(0, 0, 0, 0.9),
+    0 22px 34px -18px rgba(0, 0, 0, 0.95);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 11px) 0,
+    100% 11px,
+    100% 100%,
+    11px 100%,
+    0 calc(100% - 11px)
+  );
+  padding: clamp(8px, 1.1vh, 12px) clamp(8px, 0.57vw, 11px) clamp(6px, 0.83vh, 9px);
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.cab__body::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cab-color), transparent 72%);
+}
+.cab__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.cab__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cab-color);
+  box-shadow: 0 0 10px var(--cab-color);
+  animation: ledBlink 2.4s ease-in-out infinite;
+}
+.cab__state {
+  font-size: 9px;
+  color: var(--cab-color);
+  letter-spacing: 0.5px;
+}
+@keyframes ledBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.cab__screen {
+  position: relative;
+  height: clamp(46px, 5.4vh, 58px);
+  flex-shrink: 0;
+  border: 1px solid rgba(53, 224, 208, 0.16);
+  background: linear-gradient(180deg, #06131f, #081c28);
+  padding: 6px 7px;
+  overflow: hidden;
+}
+.cab__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(53, 224, 208, 0.035) 3px 4px);
+  pointer-events: none;
+}
+.cab__slabel {
+  font-size: 8px;
+  color: var(--dim);
+  letter-spacing: 0.5px;
+}
+.cab__sval {
+  font-family: var(--font-num);
+  font-size: clamp(15px, 1.1vw, 21px);
+  font-weight: 700;
+  color: var(--cab-color);
+  line-height: 1.1;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cab-color) 50%, transparent);
+}
+.cab__sval em {
+  font-style: normal;
+  font-size: 9px;
+  margin-left: 2px;
+  opacity: 0.8;
+}
+.cab__spark {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 52px;
+  height: 20px;
+  opacity: 0.65;
+}
+.cab__spark svg {
+  width: 100%;
+  height: 100%;
+}
+.cab__vent {
+  margin-top: clamp(7px, 0.93vh, 10px);
+  height: clamp(26px, 3.15vh, 34px);
+  flex-shrink: 0;
+  background: repeating-linear-gradient(0deg, rgba(120, 170, 200, 0.13) 0 2px, transparent 2px 6px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.cab__meter {
+  display: flex;
+  gap: 3px;
+  margin-top: 9px;
+}
+.cab__meter i {
+  height: 4px;
+  flex: 1;
+  background: var(--cab-color);
+  opacity: 0.75;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cab-color) 55%, transparent);
+}
+.cab__meter i:nth-child(n + 4) {
+  opacity: 0.25;
+}
+.cab__foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.cab__name {
+  font-size: clamp(8px, 0.5vw, 9.5px);
+  color: var(--muted);
+  line-height: 1.3;
+}
+.cab__code {
+  font-family: var(--font-num);
+  font-size: clamp(7px, 0.42vw, 8px);
+  letter-spacing: 0.5px;
+  color: var(--dim);
+}
+.cab__side {
+  position: absolute;
+  right: -9px;
+  top: 12px;
+  width: 10px;
+  height: calc(100% - 22px);
+  background: linear-gradient(90deg, #0a1a2b, #06111e);
+  transform: skewY(-28deg);
+  transform-origin: left top;
+  border: 1px solid rgba(105, 164, 196, 0.22);
+}
+/* 缩放态：单线图「电池簇」盒子内使用。固定为设计尺寸，由外层按比例整体缩放；
+   卡片内部结构、配色与悬停动效和原尺寸完全一致 */
+.cab--mini {
+  width: 132px;
+  height: 244px;
+  max-height: none;
+}
+
+.lg {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lg--run {
+  background: var(--cyan);
+  box-shadow: 0 0 7px var(--cyan);
+}
+.lg--idle {
+  background: var(--blue);
+}
+.lg--warn {
+  background: var(--amber);
+  box-shadow: 0 0 7px var(--amber);
+}
+.lg--off {
+  background: var(--slate);
+}
+
+/* ============ 右栏：仪表 / 告警 / 储能 ============ */
+.chart--gauge {
+  height: clamp(130px, 16.1vh, 174px);
+  flex-shrink: 0;
+}
+.gauge-value {
+  font-family: var(--font-num);
+  font-size: clamp(26px, 1.77vw, 34px);
+  font-weight: 700;
+  fill: #fff;
+}
+.gauge-unit {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.phase {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.phase > div {
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  background: rgba(12, 32, 52, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.phase span {
+  font-size: 10px;
+  color: var(--dim);
+}
+.phase b {
+  font-family: var(--font-num);
+  font-size: clamp(12px, 0.78vw, 15px);
+  color: var(--cyan);
+}
+.phase b em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.alarm__count {
+  font-family: var(--font-num);
+  font-size: 12px;
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--bg-0);
+  font-weight: 700;
+  background: var(--amber);
+  box-shadow: 0 0 12px rgba(255, 182, 72, 0.45);
+}
+.alarm-list {
+  list-style: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.alarm {
+  display: grid;
+  grid-template-columns: 38px 2px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.alarm:last-child {
+  border-bottom: none;
+}
+.alarm__time {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--dim);
+}
+.alarm__bar {
+  height: 26px;
+  background: var(--ac, var(--cyan));
+  box-shadow: 0 0 8px var(--ac, var(--cyan));
+}
+.alarm--warn {
+  --ac: var(--amber);
+}
+.alarm--info {
+  --ac: var(--blue);
+}
+.alarm--ok {
+  --ac: var(--green);
+}
+.alarm__main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.alarm__main b {
+  font-size: clamp(10px, 0.62vw, 12px);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alarm__main span {
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alarm__tag {
+  font-size: 9.5px;
+  padding: 2px 6px;
+  color: var(--ac, var(--cyan));
+  border: 1px solid color-mix(in srgb, var(--ac, var(--cyan)) 40%, transparent);
+}
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mini-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mini-stats span {
+  font-size: 10px;
+  color: var(--dim);
+}
+.mini-stats b {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+.mini-stats b b {
+  font-size: 9px;
+  color: var(--muted);
+  margin-left: 2px;
+  font-weight: 400;
+}
+.chart--storage {
+  flex: 1;
+  min-height: 92px;
+}
+.storage__legend {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.storage__legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============ 入场动画 ============ */
+.panel,
+.ovcard {
+  animation: riseIn 0.8s var(--ease-out) both;
+}
+.column--left .panel:nth-child(1) {
+  animation-delay: 0.06s;
+}
+.column--left .panel:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.column--left .panel:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.ovcard:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.ovcard:nth-child(2) {
+  animation-delay: 0.11s;
+}
+.ovcard:nth-child(3) {
+  animation-delay: 0.18s;
+}
+.column--center .panel {
+  animation-delay: 0.22s;
+}
+.column--right .panel:nth-child(1) {
+  animation-delay: 0.08s;
+}
+.column--right .panel:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.column--right .panel:nth-child(3) {
+  animation-delay: 0.22s;
+}
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   亮色主题（顶栏按钮一键切换；暗色为默认，开关见 utils/theme.ts）
+   - 只重映射令牌 + 覆盖少量写死的深色底；消费令牌的样式自动跟随；
+   - 能量柜卡片（.cab）保持暗色机身，仅重钉其内部消费的令牌。
+   ============================================================ */
+html:not(.dark) {
+  /* ---------- 令牌重映射 ---------- */
+  --bg-0: #e8eef5;
+  --bg-1: #f2f6fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f6fa;
+  --surface-3: #e6eef5;
+  --line: rgba(23, 68, 110, 0.18);
+  --line-mid: rgba(23, 68, 110, 0.34);
+  --line-hot: rgba(11, 143, 136, 0.55);
+
+  --cyan: #0b8f88;
+  --cyan-soft: #0b8f88;
+  --cyan-deep: #0a6f6a;
+  --blue: #2563eb;
+  --amber: #b45309;
+  --red: #dc2626;
+  --slate: #64748b;
+  --green: #15803d;
+
+  --text: #16283a;
+  --muted: #48627c;
+  --dim: #6e869c;
+
+  /* ---------- 背景层 ---------- */
+  .smart-root {
+    background: linear-gradient(180deg, #f4f8fc 0%, #e8eef5 100%);
+  }
+  .bg__grid {
+    background-image:
+      linear-gradient(rgba(30, 90, 140, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 90, 140, 0.055) 1px, transparent 1px);
+  }
+  .bg__glow--left {
+    background: radial-gradient(circle, #8fd8d2 0%, transparent 68%);
+  }
+  .bg__glow--right {
+    background: radial-gradient(circle, #a8c4ec 0%, transparent 68%);
+  }
+  .bg__beam {
+    background: linear-gradient(180deg, rgba(11, 143, 136, 0.07), transparent 70%);
+  }
+  .bg__vignette {
+    background: radial-gradient(
+      ellipse at 50% 42%,
+      transparent 55%,
+      rgba(203, 219, 233, 0.55) 100%
+    );
+  }
+
+  /* ---------- 顶部栏 ---------- */
+  .topbar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 248, 252, 0.35));
+  }
+  .sysbar {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ---------- 面板 / 总览卡 ---------- */
+  .panel {
+    background: linear-gradient(155deg, #ffffff 0%, #f1f6fa 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 12px 26px -20px rgba(30, 60, 90, 0.4);
+  }
+  .panel__head {
+    background: linear-gradient(90deg, rgba(30, 90, 140, 0.09), rgba(30, 90, 140, 0.02));
+  }
+  .ovcard {
+    background: linear-gradient(150deg, #ffffff, #f0f6fa);
+  }
+  .ovcard::after {
+    opacity: 0.07;
+  }
+  .ovcard__value b {
+    color: var(--text);
+  }
+  .phase > div {
+    background: rgba(30, 90, 140, 0.05);
+  }
+
+  /* 品牌标题：白字渐变转深色渐变 */
+  .brand__text h1 {
+    background: linear-gradient(180deg, #1c2f44 0%, #0b8f88 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* ---------- 趋势图粒度切换（写死的蓝色高亮转主题青） ---------- */
+  .trend__seg {
+    border-color: rgba(23, 68, 110, 0.24);
+  }
+  .trend__seg button + button {
+    border-left-color: rgba(23, 68, 110, 0.16);
+  }
+  .trend__seg button:hover {
+    color: #0b8f88;
+    background: rgba(11, 143, 136, 0.08);
+  }
+  .trend__seg button.is-on {
+    color: #075e59;
+    background: rgba(11, 143, 136, 0.16);
+    box-shadow: inset 0 -2px 0 var(--cyan);
+  }
+
+  /* ---------- 能量柜清单弹窗 ---------- */
+  .cabdlg {
+    background: rgba(30, 60, 90, 0.4);
+    backdrop-filter: blur(2px);
+  }
+  .cabdlg__panel {
+    background: linear-gradient(155deg, #ffffff, #f0f6fa);
+    box-shadow:
+      0 24px 60px -22px rgba(20, 50, 80, 0.45),
+      0 0 44px -18px rgba(11, 143, 136, 0.3);
+  }
+  .cabdlg__head {
+    background: linear-gradient(90deg, rgba(30, 90, 140, 0.1), rgba(30, 90, 140, 0.02));
+  }
+  .cabdlg__foot {
+    background: rgba(30, 90, 140, 0.05);
+  }
+
+  /* ---------- 单线图（节点保持暗色块，标注 / 线色加深） ---------- */
+  .sld-panel {
+    --sld-wire: #3a5c82;
+    --sld-label: #4a647e;
+  }
+  .sld__t--flow.is-export {
+    fill: #41618a;
+  }
+  .sld__t--flow.is-import {
+    fill: #0a7d68;
+  }
+  .sld__more {
+    color: #0b8f88;
+    background: #ffffff;
+    border-color: rgba(11, 143, 136, 0.5);
+  }
+  .sld__more:hover,
+  .sld__more:focus-visible {
+    color: #075e59;
+    background: rgba(11, 143, 136, 0.14);
+    box-shadow: 0 0 14px rgba(11, 143, 136, 0.35);
+  }
+
+  /* ---------- 能量柜卡片：保持暗色机身，重钉内部令牌 ---------- */
+  .cab {
+    --text: #dcebf6;
+    --muted: #8ca8bf;
+    --dim: #93b0cd;
+    --line: rgba(88, 150, 186, 0.16);
+    --cyan: #35e0d0;
+  }
+}
+
+/* 顶栏右侧按钮（语言 / 主题 / 设置）在亮色下的底色 */
+html:not(.dark) {
+  .lang-btn,
+  .theme-btn,
+  .settings-btn {
+    background: rgba(255, 255, 255, 0.65);
+    border-color: var(--line);
+  }
+  .lang-menu {
+    box-shadow: 0 0.2rem 0.8rem rgba(30, 60, 90, 0.25);
+  }
+}
+
+/* ============================================================
+   窄屏（手机端）：顶栏精简，只保留品牌与右侧按钮
+   （置于文件末尾：display 覆盖必须晚于上方各基础规则才能生效）
+   ============================================================ */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .topbar__wing,
+  .sysbar,
+  .weather,
+  .clockbox {
+    display: none;
+  }
+
+  /* 品牌区允许收缩：副标题隐藏，标题+设备名单行省略——
+     超长内容会撑宽移动端布局视口（fixed 抽屉/弹层锚定布局视口，会整体右移出屏） */
+  .topbar .brand,
+  .topbar .brand__text {
+    min-width: 0;
+  }
+  .topbar .brand__text p {
+    display: none;
+  }
+  .topbar .brand__text h1 {
+    font-size: 18px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 右侧按钮组保持自然宽度，不被压缩 */
+  .topbar__right {
+    flex: none;
+    gap: 8px;
+  }
+}

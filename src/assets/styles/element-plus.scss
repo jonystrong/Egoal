@@ -1,0 +1,307 @@
+/* ============================================================
+   Element Plus 全局皮肤 · 贴合大屏主题（一处调整，全局生效）
+   - 语义变量全部映射到全局令牌（--cyan / --surface-* / --text / --line 等，
+     由 smart.scss 定义，亮 / 暗两套值随根元素 html.dark 自动切换）；
+   - 主色与状态色的明暗梯度均用 color-mix 从信号色与底色派生，
+     改一处信号色即全组件联动（含按钮 plain / 禁用态）；
+   - 组件级覆盖只写令牌表达不了的部分：
+     选择框 / 下拉面板 / 输入框 / 文本域 / 按钮 / 开关 / ElMessage / 弹层箭头。
+   - 本文件需在 element-plus 官方样式之后加载（index.scss 中位于最后）。
+   ============================================================ */
+
+/* ---------- 语义变量映射（两种主题通用，取值随令牌自动切换） ---------- */
+/* :root:root 提升特异性（0,2,0）：压过 EP dark/css-vars.css 的 html.dark 字面量
+   （0,1,1），否则暗色下这些映射会被 EP 自带深灰蓝调色板覆盖 */
+:root:root {
+  /* 主色及其明暗梯度 */
+  --el-color-primary: var(--cyan);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--cyan) 80%, #000);
+  --el-color-primary-light-3: color-mix(in srgb, var(--cyan) 70%, var(--el-bg-color));
+  --el-color-primary-light-5: color-mix(in srgb, var(--cyan) 50%, var(--el-bg-color));
+  --el-color-primary-light-7: color-mix(in srgb, var(--cyan) 30%, var(--el-bg-color));
+  --el-color-primary-light-8: color-mix(in srgb, var(--cyan) 20%, var(--el-bg-color));
+  --el-color-primary-light-9: color-mix(in srgb, var(--cyan) 10%, var(--el-bg-color));
+
+  /* 状态色对齐大屏信号色（梯度用 color-mix 派生，改一处信号色全组件联动） */
+  --el-color-success: var(--green);
+  --el-color-warning: var(--amber);
+  --el-color-danger: var(--red);
+  --el-color-error: var(--red);
+  --el-color-info: var(--slate);
+
+  --el-color-success-dark-2: color-mix(in srgb, var(--green) 80%, #000);
+  --el-color-warning-dark-2: color-mix(in srgb, var(--amber) 80%, #000);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--red) 80%, #000);
+  --el-color-error-dark-2: color-mix(in srgb, var(--red) 80%, #000);
+  --el-color-info-dark-2: color-mix(in srgb, var(--slate) 80%, #000);
+
+  --el-color-success-light-3: color-mix(in srgb, var(--green) 70%, var(--el-bg-color));
+  --el-color-success-light-5: color-mix(in srgb, var(--green) 50%, var(--el-bg-color));
+  --el-color-success-light-7: color-mix(in srgb, var(--green) 30%, var(--el-bg-color));
+  --el-color-success-light-8: color-mix(in srgb, var(--green) 20%, var(--el-bg-color));
+  --el-color-success-light-9: color-mix(in srgb, var(--green) 10%, var(--el-bg-color));
+
+  --el-color-warning-light-3: color-mix(in srgb, var(--amber) 70%, var(--el-bg-color));
+  --el-color-warning-light-5: color-mix(in srgb, var(--amber) 50%, var(--el-bg-color));
+  --el-color-warning-light-7: color-mix(in srgb, var(--amber) 30%, var(--el-bg-color));
+  --el-color-warning-light-8: color-mix(in srgb, var(--amber) 20%, var(--el-bg-color));
+  --el-color-warning-light-9: color-mix(in srgb, var(--amber) 10%, var(--el-bg-color));
+
+  --el-color-danger-light-3: color-mix(in srgb, var(--red) 70%, var(--el-bg-color));
+  --el-color-danger-light-5: color-mix(in srgb, var(--red) 50%, var(--el-bg-color));
+  --el-color-danger-light-7: color-mix(in srgb, var(--red) 30%, var(--el-bg-color));
+  --el-color-danger-light-8: color-mix(in srgb, var(--red) 20%, var(--el-bg-color));
+  --el-color-danger-light-9: color-mix(in srgb, var(--red) 10%, var(--el-bg-color));
+
+  --el-color-error-light-3: var(--el-color-danger-light-3);
+  --el-color-error-light-5: var(--el-color-danger-light-5);
+  --el-color-error-light-7: var(--el-color-danger-light-7);
+  --el-color-error-light-8: var(--el-color-danger-light-8);
+  --el-color-error-light-9: var(--el-color-danger-light-9);
+
+  --el-color-info-light-3: color-mix(in srgb, var(--slate) 70%, var(--el-bg-color));
+  --el-color-info-light-5: color-mix(in srgb, var(--slate) 50%, var(--el-bg-color));
+  --el-color-info-light-7: color-mix(in srgb, var(--slate) 30%, var(--el-bg-color));
+  --el-color-info-light-8: color-mix(in srgb, var(--slate) 20%, var(--el-bg-color));
+  --el-color-info-light-9: color-mix(in srgb, var(--slate) 10%, var(--el-bg-color));
+
+  /* 底材 */
+  --el-bg-color: var(--surface-1);
+  --el-bg-color-overlay: var(--surface-2);
+  --el-bg-color-page: var(--bg-0);
+
+  /* 文本 */
+  --el-text-color-primary: var(--text);
+  --el-text-color-regular: var(--text);
+  --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--dim);
+  --el-text-color-disabled: var(--dim);
+
+  /* 边线与填充 */
+  --el-border-color: var(--line-mid);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line);
+  --el-border-color-extra-light: var(--line);
+  --el-fill-color: var(--surface-3);
+  --el-fill-color-light: var(--surface-2);
+  --el-fill-color-lighter: var(--surface-2);
+  --el-fill-color-extra-light: color-mix(in srgb, var(--cyan) 5%, transparent);
+  --el-fill-color-blank: var(--surface-1);
+  --el-fill-color-dark: var(--surface-2);
+  --el-fill-color-darker: var(--surface-3);
+}
+
+/* 暗色（大屏默认）：遮罩与阴影更深 */
+html.dark {
+  --el-mask-color: rgba(3, 8, 14, 0.8);
+  --el-box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.45);
+  --el-box-shadow-light: 0 0 0.6rem rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 下拉选择 el-select ---------- */
+.el-select__wrapper {
+  min-height: 32px;
+  padding: 2px 10px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line-mid) inset;
+  transition:
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover:not(.is-disabled) {
+    box-shadow: 0 0 0 1px var(--line-hot) inset;
+  }
+  /* 聚焦：主题色描边 + 微光 */
+  &.is-focused:not(.is-disabled) {
+    background: color-mix(in srgb, var(--cyan) 6%, var(--surface-2));
+    box-shadow:
+      0 0 0 1px var(--cyan) inset,
+      0 0 12px -6px var(--cyan);
+  }
+  &.is-disabled {
+    color: var(--dim);
+    background: var(--el-fill-color-light);
+    box-shadow: 0 0 0 1px var(--line) inset;
+  }
+}
+.el-select__placeholder {
+  color: var(--dim);
+  &.is-transparent {
+    opacity: 0.75;
+  }
+}
+.el-select__caret,
+.el-select__suffix {
+  color: var(--muted);
+}
+.el-select__selection,
+.el-select__selected-item {
+  color: var(--text);
+}
+
+/* ---------- 下拉面板（teleport 到 body，须全局覆盖） ---------- */
+.el-select__popper.el-popper {
+  border-color: var(--line-mid);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+}
+.el-select-dropdown {
+  background: var(--surface-2);
+  border: 1px solid var(--line-mid);
+  border-radius: 3px;
+}
+.el-select-dropdown__item {
+  color: var(--text);
+
+  &:hover,
+  &.is-hovering {
+    background: color-mix(in srgb, var(--cyan) 12%, transparent);
+    color: var(--text);
+  }
+  &.is-selected {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+}
+/* 弹层小箭头与面板同底同边 */
+.el-popper.is-light .el-popper__arrow::before {
+  background: var(--surface-2);
+  border-color: var(--line-mid);
+}
+
+/* ---------- 输入框（设置页等） ---------- */
+.el-input__wrapper {
+  background: var(--el-fill-color-blank);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line-mid) inset;
+  transition: box-shadow 0.2s ease;
+
+  &:hover:not(.is-focus) {
+    box-shadow: 0 0 0 1px var(--line-hot) inset;
+  }
+  &.is-focus {
+    box-shadow:
+      0 0 0 1px var(--cyan) inset,
+      0 0 12px -6px var(--cyan);
+  }
+}
+/* 前后置图标与清除按钮 */
+.el-input__prefix,
+.el-input__suffix {
+  color: var(--muted);
+}
+.el-input__clear {
+  &:hover {
+    color: var(--cyan);
+  }
+}
+/* 多行文本域与单行框同一套钢板观感 */
+.el-textarea__inner {
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--el-fill-color-blank);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line-mid) inset;
+  transition: box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: var(--dim);
+  }
+  &:hover:not(.is-focus):not(.is-disabled) {
+    box-shadow: 0 0 0 1px var(--line-hot) inset;
+  }
+  &.is-focus {
+    box-shadow:
+      0 0 0 1px var(--cyan) inset,
+      0 0 12px -6px var(--cyan);
+  }
+  &.is-disabled {
+    color: var(--dim);
+    background: var(--el-fill-color-light);
+    box-shadow: 0 0 0 1px var(--line) inset;
+    cursor: not-allowed;
+  }
+}
+
+/* ---------- 按钮 el-button ---------- */
+/* .el-button.el-button（0,2,0）：压过 EP dark/css-vars.css 的 html.dark .el-button */
+.el-button.el-button {
+  /* 工业面板观感：2px 直角 + 微字距 */
+  border-radius: 2px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+
+  /* 常规型：钢面描边按钮（与 .steel-btn 同语言） */
+  --el-button-text-color: var(--text);
+  --el-button-bg-color: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  --el-button-border-color: var(--line-mid);
+  --el-button-hover-text-color: var(--cyan);
+  --el-button-hover-bg-color: color-mix(in srgb, var(--cyan) 10%, transparent);
+  --el-button-hover-border-color: color-mix(in srgb, var(--cyan) 62%, transparent);
+  --el-button-active-text-color: var(--cyan);
+  --el-button-active-bg-color: color-mix(in srgb, var(--cyan) 16%, transparent);
+  --el-button-active-border-color: var(--cyan);
+  --el-button-disabled-text-color: var(--dim);
+  --el-button-disabled-bg-color: transparent;
+  --el-button-disabled-border-color: var(--line);
+  --el-button-outline-color: color-mix(in srgb, var(--cyan) 62%, transparent);
+}
+
+/* Primary 型：信号色实底；文字取底材色——暗色下是深字压亮青，
+   亮色下是白字压深青，两种主题对比度都成立 */
+.el-button.el-button--primary {
+  --el-button-text-color: var(--bg-0);
+  --el-button-bg-color: var(--cyan);
+  --el-button-border-color: var(--cyan);
+  --el-button-hover-text-color: var(--bg-0);
+  --el-button-hover-bg-color: var(--el-color-primary-dark-2);
+  --el-button-hover-border-color: var(--el-color-primary-dark-2);
+  --el-button-active-text-color: var(--bg-0);
+  --el-button-active-bg-color: color-mix(in srgb, var(--cyan) 65%, #000);
+  --el-button-active-border-color: color-mix(in srgb, var(--cyan) 65%, #000);
+  --el-button-disabled-text-color: color-mix(in srgb, var(--bg-0) 55%, transparent);
+  --el-button-disabled-bg-color: color-mix(in srgb, var(--cyan) 38%, var(--el-bg-color));
+  --el-button-disabled-border-color: transparent;
+}
+
+/* ---------- 开关 el-switch ---------- */
+.el-switch {
+  /* 轨道：开 = 主题信号色，关 = 中性钢灰 */
+  --el-switch-on-color: var(--cyan);
+  --el-switch-off-color: color-mix(in srgb, var(--slate) 40%, var(--surface-3));
+  --el-switch-on-border-color: var(--cyan);
+  --el-switch-off-border-color: color-mix(in srgb, var(--slate) 40%, var(--surface-3));
+
+  &.is-disabled {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- 全局提示 ElMessage ---------- */
+.el-message {
+  --el-message-bg-color: var(--surface-2);
+  --el-message-border-color: var(--line-mid);
+  --el-message-text-color: var(--text);
+  border-radius: 2px;
+  box-shadow: var(--el-box-shadow-light);
+
+  /* 类型图标色随 --el-color-* 映射自动对齐信号色 */
+  .el-message__closeBtn {
+    color: var(--muted);
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+/* ---------- 窄屏（手机端）：弹层宽度自适应 ----------
+   ElMessageBox 默认 420px 固定宽，手机端会横向溢出并撑宽布局视口 */
+@media (max-width: 480px) {
+  .el-message-box {
+    width: calc(100vw - 2rem);
+    max-width: calc(100vw - 2rem);
+  }
+}

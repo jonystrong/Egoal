@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      /* 首屏前应用持久化主题（默认暗色），避免主题闪烁；详见 src/utils/theme.ts */
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('app-theme') !== 'light')
+      } catch (e) {}
+    </script>
+    <!-- 首屏前先铺底色，避免加载闪白 -->
+    <style>
+      html { background: #050b14; }
+      html:not(.dark) { background: #e8eef5; }
+    </style>
+    <title>Eagoal 能源管理系统</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

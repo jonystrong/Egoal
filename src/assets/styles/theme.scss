@@ -1,0 +1,318 @@
+/**
+ * 工业互联网主题 ——「石墨机柜」
+ *
+ * 设计语言：工业控制柜钣金面板 + PLC 指示灯语义 + DIN 风格数字。
+ * - 底材：石墨钢底 + 钢板面板，哑光无发光，仅用 1px 发丝线分型
+ * - 信号色：工业青为主信号；在线绿 / 告警琥珀 / 危险红 / 离线灰为状态灯语义
+ * - 字体：Bahnschrift（DIN 系，Windows 自带）负责拉丁与数字；正文走系统中文栈；
+ *   IP / 型号 / 编号用等宽字体（Cascadia / Consolas）
+ * - 标志性元素：面板标题下的「工程刻度尺」，其余结构保持克制
+ *
+ * 全部以 --ui-* 自定义属性暴露，页面与组件只消费令牌，不写死颜色。
+ */
+
+/* ---------------- 设计令牌 ---------------- */
+
+:root {
+  /* 底材：石墨钢 */
+  --ui-bg: #0d1218;
+  --ui-bg-deep: #0a0f14;
+  --ui-steel: #151c24;
+  --ui-steel-2: #1b232d;
+  --ui-well: #131a23;
+
+  /* 机柜发丝线 */
+  --ui-line: rgba(158, 176, 194, 0.14);
+  --ui-line-strong: rgba(158, 176, 194, 0.32);
+
+  /* 文本：钢白 / 炮铜 / 暗灰 */
+  --ui-text: #e6edf3;
+  --ui-text-2: #a6b3c2;
+  --ui-text-3: #6b7d90;
+
+  /* 信号 */
+  --ui-accent: #00d0e0;
+  --ui-accent-dim: rgba(0, 208, 224, 0.08);
+  --ui-accent-line: rgba(0, 208, 224, 0.38);
+  --ui-online: #31d98c;
+  --ui-alarm: #ffb020;
+  --ui-danger: #ff5f56;
+  --ui-offline: #8595a9;
+
+  /* 字体 */
+  --ui-font-disp:
+    Bahnschrift, 'DIN Alternate', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ui-font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  /* 头部高度：按头图宽度（1684）的约 4.2% 取值（1920 宽 ≈ 80px）。
+     头图原始高度 115px 直接铺满会显得过大，此处适度纵向压缩；
+     想调头部占比只改这里的 70（数值越大头部越高） */
+  --header-h: calc(100vw * 70 / 1684);
+}
+
+/* 窄屏（手机端）：顶栏高度不再随视口收缩，固定为可容纳品牌的合理高度，
+   顶栏内容同步精简（见 smart.scss 的窄屏段落），避免溢出压住页面内容 */
+@media (max-width: 768px) {
+  :root {
+    --header-h: 3.5rem;
+  }
+}
+
+/* ---------------- 全局底材 ---------------- */
+
+html,
+body {
+  background-color: var(--ui-bg);
+}
+
+body {
+  color: var(--ui-text);
+  /* 拉丁走 DIN 系数字体更贴合仪表读数，中文回退系统栈 */
+  font-family: var(--ui-font-disp);
+  /* 大屏主背景：顶部光晕 + 透视地面网格 + 发光节点（SVG 素材） */
+}
+
+/* 细滚动条：大屏上不占视觉宽 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a3542;
+  border-radius: 4px;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: #bccddd;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 统一键盘焦点：虚线信号框 */
+:focus-visible {
+  outline: 1px dashed var(--ui-accent-line);
+  outline-offset: 2px;
+}
+
+/* ---------------- 钢板面板 ---------------- */
+
+/**
+ * 机柜面板：哑光钢板 + 发丝线包边，无投影。
+ * 配合 .plate-title 使用获得铭牌刻度尺。
+ */
+.plate {
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  /* 科技面板底：渐变 + 顶部光带 + 四角括号（SVG 素材） */
+  background: var(--ui-steel) url('../img/panel.svg') center / 100% 100% no-repeat;
+}
+
+/* 铭牌刻度尺：面板标题下的工程刻度，本主题的标志性元素 */
+.plate-title {
+  padding-bottom: 0.55rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+
+  &::after {
+    content: '';
+    display: block;
+    height: 0.3rem;
+    margin-top: 0.4rem;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ui-line-strong) 0,
+      var(--ui-line-strong) 1px,
+      transparent 1px,
+      transparent 0.55rem
+    );
+  }
+}
+
+/* ---------------- 钢制按钮 ---------------- */
+
+.steel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: none;
+  padding: 0.34rem 0.95rem;
+  font-family: var(--ui-font-disp);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--ui-accent);
+  background: var(--ui-accent-dim);
+  border: 1px solid var(--ui-accent-line);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(0, 208, 224, 0.16);
+    border-color: rgba(0, 208, 224, 0.65);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 危险操作常规态：暗红描边 */
+  &.is-danger {
+    color: var(--ui-danger);
+    background: rgba(255, 95, 86, 0.07);
+    border-color: rgba(255, 95, 86, 0.45);
+  }
+
+  /* 待确认态：红色实底，像急停按钮拍下 */
+  &.is-armed {
+    color: #fff;
+    background: rgba(255, 95, 86, 0.3);
+    border-color: var(--ui-danger);
+    box-shadow: 0 0 0.5rem rgba(255, 95, 86, 0.3);
+  }
+}
+
+/* ---------------- HMI 指示灯 ---------------- */
+
+/**
+ * 方形指示灯（PLC 模块灯语）：实心为通电，空心为断开，
+ * 告警灯硬闪烁（声光报警语义）。
+ * 用法：<i class="lamp is-online" /> 或通过 --lamp-c 指定颜色。
+ */
+.lamp {
+  display: inline-block;
+  width: 0.48rem;
+  height: 0.48rem;
+  flex: none;
+  border-radius: 1px;
+  background: var(--lamp-c, transparent);
+  box-shadow:
+    inset 0 -0.08rem 0.1rem rgba(0, 0, 0, 0.5),
+    0 0 0.35rem var(--lamp-c, transparent);
+
+  &.is-online {
+    --lamp-c: var(--ui-online);
+  }
+
+  &.is-accent {
+    --lamp-c: var(--ui-accent);
+  }
+
+  &.is-alarm {
+    --lamp-c: var(--ui-alarm);
+    animation: lamp-blink 1s linear infinite;
+  }
+
+  &.is-off {
+    --lamp-c: rgba(133, 149, 169, 0.35);
+    box-shadow: inset 0 -0.08rem 0.1rem rgba(0, 0, 0, 0.5);
+  }
+
+  /* 断开态：空心灯座 */
+  &.is-hollow {
+    background: transparent;
+    border: 1px solid var(--lamp-c, var(--ui-offline));
+    box-shadow: none;
+  }
+}
+
+@keyframes lamp-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+/* ---------------- 分段电量条 ---------------- */
+
+/**
+ * 电池观察窗样式的分段电量条（SOC 类指标）。
+ * 用法：<div class="soc"><i v-for="…" class="soc__seg" :class="{'is-on': …}"/></div>
+ */
+.soc {
+  display: flex;
+  gap: 0.18rem;
+  height: 0.6rem;
+  padding: 0.12rem;
+  background: var(--ui-well);
+  border: 1px solid var(--ui-line);
+  border-radius: 2px;
+}
+
+.soc__seg {
+  flex: 1;
+  border-radius: 1px;
+  background: rgba(158, 176, 194, 0.1);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  &.is-on {
+    background: var(--ui-online);
+    /* 亮格内辉光：电池观察窗通电感 */
+    box-shadow:
+      inset 0 -0.06rem 0.08rem rgba(0, 0, 0, 0.35),
+      0 0 0.35rem rgba(49, 217, 140, 0.4);
+  }
+}
+
+/* ---------------- 亮色主题令牌 ---------------- */
+
+/**
+ * 大屏默认暗色（:root 即暗色值）；亮色主题由根元素去掉 dark 类开启
+ * （顶栏切换按钮 → utils/theme.ts），此处只重映射令牌，
+ * 页面里消费令牌的样式自动跟随。EP 组件皮肤见 element-plus.scss。
+ */
+html:not(.dark) {
+  /* 底材：浅钢 */
+  --ui-bg: #e8eef5;
+  --ui-bg-deep: #dfe8f0;
+  --ui-steel: #ffffff;
+  --ui-steel-2: #f2f6fa;
+  --ui-well: #edf3f8;
+
+  /* 机柜发丝线 */
+  --ui-line: rgba(23, 68, 110, 0.18);
+  --ui-line-strong: rgba(23, 68, 110, 0.34);
+
+  /* 文本 */
+  --ui-text: #16283a;
+  --ui-text-2: #48627c;
+  --ui-text-3: #6e869c;
+
+  /* 信号：亮色下加深保证对比度 */
+  --ui-accent: #0b8f88;
+  --ui-accent-dim: rgba(11, 143, 136, 0.08);
+  --ui-accent-line: rgba(11, 143, 136, 0.4);
+  --ui-online: #15803d;
+  --ui-alarm: #b45309;
+  --ui-danger: #dc2626;
+  --ui-offline: #8aa0b4;
+}
+
+/* ---------------- 减少动态效果 ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp.is-alarm {
+    animation: none;
+  }
+}

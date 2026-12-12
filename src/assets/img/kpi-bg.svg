@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 90" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="kb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2634"/>
+      <stop offset="0.5" stop-color="#161d26"/>
+      <stop offset="1" stop-color="#111821"/>
+    </linearGradient>
+    <linearGradient id="kv" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#35e2ef" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#00d0e0" stop-opacity="0.1"/>
+    </linearGradient>
+    <radialGradient id="kg" cx="0.08" cy="0.25" r="0.7">
+      <stop offset="0" stop-color="#00d0e0" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#00d0e0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="440" height="90" fill="url(#kb)"/>
+  <rect width="440" height="90" fill="url(#kg)"/>
+
+  <!-- 左侧信号竖条 -->
+  <rect x="0" y="0" width="3" height="90" fill="url(#kv)"/>
+
+  <!-- 顶部弱光带（从图标区之后开始渐隐） -->
+  <rect x="52" y="0" width="388" height="1" fill="#00d0e0" opacity="0.25"/>
+
+  <!-- 右下角括号 -->
+  <path d="M418 88L438 88 438 68" fill="none" stroke="#00d0e0" stroke-opacity="0.5" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>

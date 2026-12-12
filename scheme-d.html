@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>261 储能柜体监控 · 改造原型</title>
+<style>
+:root{
+  --bg:#06101c; --bg2:#081726; --panel:#0b1c2e; --panel2:#0a1828;
+  --line:rgba(95,178,214,.18); --line2:rgba(45,211,194,.45);
+  --text:#dceaf3; --muted:#7f9aad; --dim:#4f6c80;
+  --cyan:#29d4c6; --blue:#4b9bff; --green:#39d6a0; --amber:#f6bd5b; --red:#ff6b6b;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:13px}
+body{min-height:100vh;background-image:linear-gradient(rgba(80,150,190,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(80,150,190,.025) 1px,transparent 1px);background-size:36px 36px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:16px;height:16px;display:inline-block;vertical-align:middle}
+.topbar{height:58px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(7,20,33,.96);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brandlogo{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--cyan);color:var(--cyan);clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);background:rgba(45,211,194,.06)}
+.brandlogo .ic{width:18px;height:18px}
+.brand b{font-size:14px;font-weight:600;letter-spacing:1.2px}
+.brand small{display:block;font-size:8px;color:var(--dim);letter-spacing:1.3px;margin-top:3px}
+.nav{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
+.nav button{border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11px;padding:6px 11px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.nav button.active{color:var(--cyan);border-color:var(--line2);background:rgba(45,211,194,.07)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;color:var(--muted);white-space:nowrap}
+.pill.ok{color:var(--green);border-color:rgba(57,214,160,.3)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.clock{text-align:right;min-width:132px}
+.clock .time{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clock .date{font-size:9px;color:var(--dim);margin-top:2px}
+.dash{display:grid;grid-template-columns:278px minmax(0,1fr) 316px;gap:12px;padding:14px;max-width:1920px;margin:0 auto;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;position:relative;min-width:0}
+.panel:before{content:"";position:absolute;left:-1px;top:-1px;width:17px;height:17px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan);border-top-left-radius:var(--r);pointer-events:none}
+.panel:after{content:"";position:absolute;right:-1px;bottom:-1px;width:17px;height:17px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);border-bottom-right-radius:var(--r);pointer-events:none}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.panel-title{font-size:13px;font-weight:600;letter-spacing:.4px}
+.panel-sub{font-size:8px;color:var(--dim);letter-spacing:1.3px;margin-top:4px;text-transform:uppercase}
+.tiny{font-size:10px;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:1px;color:var(--cyan);border:1px solid rgba(45,211,194,.24);border-radius:10px;padding:3px 7px;white-space:nowrap}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(95,178,214,.1);font-size:11px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kv b.c{color:var(--cyan)} .kv b.o{color:var(--amber)} .kv b.g{color:var(--green)} .kv b.r{color:var(--red)}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.minibtn{flex:1;padding:7px 6px;border:1px solid var(--line);border-radius:6px;background:rgba(95,178,214,.04);color:var(--muted);font-size:10px;cursor:pointer}
+.minibtn:hover{border-color:var(--line2);color:var(--cyan)}
+.socwrap{display:flex;align-items:center;gap:14px}
+.ring{width:88px;height:88px;flex:0 0 auto;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--p)*1%),rgba(95,178,214,.11) 0);display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+.ringin{position:relative;z-index:1;text-align:center}
+.ringin b{display:block;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.ringin span{font-size:9px;color:var(--muted)}
+.hero{font-size:29px;font-weight:600;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.05}
+.hero small{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+.energy{flex:1;display:flex;flex-direction:column;min-height:286px}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:9px 8px;min-width:0}
+.kpi label{display:block;font-size:9px;color:var(--dim);margin-bottom:5px;white-space:nowrap}
+.kpi b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b.chg{color:var(--amber)} .kpi b.dch{color:var(--cyan)} .kpi b.rem{color:var(--green)}
+.kpi i{font-style:normal;font-size:9px;color:var(--muted);margin-left:2px}
+.chartbox{flex:1;min-height:150px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);padding:6px}
+.chartbox svg{width:100%;height:100%;display:block}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:9px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}
+.cabinet-panel{flex:1;display:flex;flex-direction:column;min-height:0}
+.powerchart{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex:0 0 auto}
+.powerchart .chartbox{min-height:88px}
+.overall{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.ov{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+.ov label{display:block;font-size:9px;color:var(--dim);margin-bottom:5px}
+.ov b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.ov b.c{color:var(--cyan)} .ov b.g{color:var(--green)} .ov b.o{color:var(--amber)}
+.stage{position:relative;flex:1;min-height:360px;border:1px solid var(--line);border-radius:8px;background:radial-gradient(ellipse at 50% 50%,rgba(45,211,194,.07),transparent 62%),linear-gradient(rgba(95,178,214,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(95,178,214,.045) 1px,transparent 1px),var(--panel2);background-size:auto,28px 28px,28px 28px,auto;overflow:hidden}
+.infocard:after{content:"";position:absolute;top:50%;width:16px;border-top:1px dashed rgba(45,211,194,.42)}
+.ic.bms:after,.ic.status:after,.ic.pcs:after{left:100%}
+.ic.ops:after,.ic.link:after,.ic.cool:after{right:100%}
+.cabinet{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:200px;height:86%;min-height:390px;max-height:470px;border:2px solid rgba(45,211,194,.48);border-radius:11px;background:linear-gradient(180deg,rgba(45,211,194,.07),rgba(75,155,255,.03));box-shadow:inset 0 0 34px rgba(45,211,194,.06),0 12px 36px rgba(0,0,0,.3)}
+.cab-top{position:absolute;left:8px;right:8px;top:2.5%;height:7%;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;color:var(--cyan);background:rgba(45,211,194,.05)}
+.zone{position:absolute;left:9px;right:9px;border:1px solid var(--line);border-radius:6px;background:rgba(10,24,40,.75)}
+.zone b{position:absolute;top:5px;left:7px;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.z-bms{top:12%;height:16%}
+.z-cells{top:30%;height:38%;padding:19px 7px 7px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.cell{position:relative;border:1px solid rgba(45,211,194,.22);border-radius:4px;background:rgba(45,211,194,.055)}
+.cell:after{content:"";position:absolute;left:4px;right:4px;bottom:4px;height:3px;border-radius:2px;background:var(--cyan);opacity:.7}
+.cell:nth-child(6):after,.cell:nth-child(7):after,.cell:nth-child(8):after{background:rgba(95,178,214,.25)}
+.z-pcs{top:71%;left:9px;right:auto;width:86px;height:16%}
+.z-cool{top:71%;left:auto;right:9px;width:86px;height:16%}
+.zone .zval{position:absolute;bottom:8px;left:7px;font-size:11px;font-weight:600;color:var(--cyan);font-variant-numeric:tabular-nums}
+.zone .zval.g{color:var(--green)}
+.cabfoot{position:absolute;left:9px;right:9px;bottom:2.5%;height:6%;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--dim)}
+.infocard{position:absolute;width:196px;background:rgba(11,28,46,.96);border:1px solid var(--line);border-radius:8px;padding:10px 11px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
+.infocard.aux{background:rgba(9,22,37,.92);border-style:dashed;box-shadow:none}
+.ic-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ic-head b{font-size:11px;font-weight:600;color:var(--text)}
+.ic-head span{font-size:9px;color:var(--green)}
+.ic.bms{left:max(8px,calc(50% - 300px));top:7%}
+.ic.status{left:max(8px,calc(50% - 300px));top:41%}
+.ic.pcs{left:max(8px,calc(50% - 300px));bottom:7%}
+.ic.ops{right:max(8px,calc(50% - 300px));top:7%}
+.ic.link{right:max(8px,calc(50% - 300px));top:41%}
+.ic.cool{right:max(8px,calc(50% - 300px));bottom:7%}
+.irow{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:3px 0}
+.irow span{color:var(--muted);white-space:nowrap}
+.irow b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.irow b.c{color:var(--cyan)} .irow b.o{color:var(--amber)} .irow b.g{color:var(--green)}
+.tempband{height:9px;border-radius:5px;background:linear-gradient(90deg,#4b9bff,#29d4c6 45%,#f6bd5b 75%,#ff6b6b);position:relative;margin:10px 0 5px}
+.tempband:after{content:"";position:absolute;left:62%;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.templabels{display:flex;justify-content:space-between;font-size:9px;color:var(--dim)}
+.event{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(95,178,214,.1);font-size:10px}
+.event:last-child{border-bottom:0}
+.event time{color:var(--dim);font-variant-numeric:tabular-nums;min-width:46px}
+.event p{margin:0;flex:1;color:var(--muted);line-height:1.5}
+.tag{font-size:9px;padding:2px 6px;border-radius:8px;border:1px solid rgba(57,214,160,.3);color:var(--green);align-self:flex-start;white-space:nowrap}
+.tag.w{border-color:rgba(246,189,91,.3);color:var(--amber)}
+.tag.r{border-color:rgba(255,107,107,.3);color:var(--red)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:10px 18px;color:var(--cyan);font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:1081px) and (min-height:600px){body{overflow:hidden}.dash{height:calc(100vh - 58px);overflow:hidden}.col{min-height:0}.panel{min-height:0}.energy{min-height:0}.stage{min-height:0}.chartbox{min-height:0}}
+@media(max-width:1280px){.dash{grid-template-columns:250px minmax(0,1fr) 292px}.overall{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1080px){.dash{grid-template-columns:1fr;padding:10px}.col{display:contents}.cabinet-panel{min-height:620px}.stage{min-height:520px}}
+@media(max-width:720px){
+  .topbar{padding:0 10px;gap:8px}.brand small,.nav button:not(.active),.clock .date{display:none}
+  .overall,.kpi3{grid-template-columns:repeat(2,1fr)}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px;min-height:0}
+  .cabinet{position:relative;left:auto;top:auto;transform:none;width:200px;height:410px;flex:0 0 auto}
+  .infocard{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%}
+  .infocard:after{display:none}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 10v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brandlogo"><svg class="ic"><use href="#i-bolt"/></svg></div>
+    <div><b>ENERGY STORAGE SYSTEM</b><small>CABINET MONITOR · 261</small></div>
+  </div>
+  <nav class="nav">
+    <button data-toast="已返回运行总览大厅">运行总览大厅</button>
+    <button data-toast="消防矩阵为演示入口">消防矩阵</button>
+    <button class="active" data-toast="当前为 CAB-A01-01# 主柜">CAB-A01-01# 主柜</button>
+  </nav>
+  <span class="pill ok"><i class="dot"></i>BMS 系统正常</span>
+  <div class="clock"><div class="time" id="timeText">09:43:25</div><div class="date" id="dateText">2026年12月8日 星期二</div></div>
+</header>
+
+<main class="dash">
+  <section class="col leftcol">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">光伏逆变器 INV-01</div><div class="panel-sub">Photovoltaic inverter</div></div><span class="live"><i class="dot"></i>在线</span></div>
+      <div class="kv"><span>额定功率</span><b>1200 kW</b></div>
+      <div class="kv"><span>额定容量</span><b>1250 kVA</b></div>
+      <div class="kv"><span>储能柜编号</span><b>CAB-A01-01#</b></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">实时 SOC</div><div class="panel-sub">Battery state of charge</div></div><span class="tiny">BMS 采集</span></div>
+      <div class="socwrap">
+        <div class="ring" style="--p:73.5"><div class="ringin"><b>73.5%</b><span>实时 SOC</span></div></div>
+        <div style="flex:1;min-width:0">
+          <div class="kv"><span>健康度 SOH</span><b class="g">97.5%</b></div>
+          <div class="kv"><span>剩余容量</span><b>768 kWh</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel energy">
+      <div class="panel-head"><div><div class="panel-title">充电量 / 放电量 / 剩余电量</div><div class="panel-sub">Energy statistics · today</div></div><span class="tiny">统计至当前</span></div>
+      <div class="kpi3">
+        <div class="kpi"><label>充电量</label><b class="chg">865<i>kWh</i></b></div>
+        <div class="kpi"><label>放电量</label><b class="dch">736<i>kWh</i></b></div>
+        <div class="kpi"><label>剩余电量</label><b class="rem">768<i>kWh</i></b></div>
+      </div>
+      <div class="chartbox">
+        <svg viewBox="0 0 260 140" preserveAspectRatio="none">
+          <g stroke="rgba(95,178,214,.13)" stroke-width="1">
+            <line x1="0" y1="24" x2="260" y2="24"/><line x1="0" y1="58" x2="260" y2="58"/><line x1="0" y1="92" x2="260" y2="92"/><line x1="0" y1="126" x2="260" y2="126"/>
+          </g>
+          <g fill="none" stroke-width="2" stroke-linejoin="round">
+            <polyline points="0,112 30,104 60,92 90,70 120,62 150,48 180,42 210,30 260,24" stroke="#f6bd5b"/>
+            <polyline points="0,120 30,112 60,100 90,104 120,82 150,76 180,62 210,58 260,52" stroke="#29d4c6"/>
+            <polyline points="0,34 30,40 60,44 90,52 120,48 150,56 180,50 210,46 260,42" stroke="#39d6a0" stroke-dasharray="5 4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="legend"><span><i style="background:#f6bd5b"></i>充电量</span><span><i style="background:#29d4c6"></i>放电量</span><span><i style="background:#39d6a0"></i>剩余电量</span></div>
+    </div>
+  </section>
+
+  <section class="col centercol">
+    <div class="panel cabinet-panel">
+      <div class="panel-head"><div><div class="panel-title">261 储能柜体</div><div class="panel-sub">Cabinet view · CAB-A01-01#</div></div><span class="live"><i class="dot"></i>柜体运行正常</span></div>
+      <div class="overall">
+        <div class="ov"><label>运行状态</label><b class="o">充电中</b></div>
+        <div class="ov"><label>柜体温度</label><b class="g">33.5 ℃</b></div>
+        <div class="ov"><label>柜体湿度</label><b class="c">46 %RH</b></div>
+        <div class="ov"><label>并网 / 离网</label><b class="g">并网</b></div>
+        <div class="ov"><label>有功 / 无功功率</label><b style="font-size:11px">73.5 kW / 12.3 kvar</b></div>
+      </div>
+
+      <div class="stage">
+        <div class="cabinet">
+          <div class="cab-top"><svg class="ic" style="width:13px;height:13px"><use href="#i-bolt"/></svg>261 储能柜体</div>
+          <div class="zone z-bms"><b>BMS 控制仓</b><div class="zval">73.5% SOC</div></div>
+          <div class="zone z-cells"><b>电池模组区</b><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></div>
+          <div class="zone z-pcs"><b>PCS</b><div class="zval">73.5 kW</div></div>
+          <div class="zone z-cool"><b>液冷</b><div class="zval g">自循环</div></div>
+          <div class="cabfoot">CAB-A01-01# · 261 kWh</div>
+        </div>
+
+        <div class="infocard bms">
+          <div class="ic-head"><b>BMS · 电池管理</b><span>正常</span></div>
+          <div class="irow"><span>实时 SOC</span><b class="c">73.5%</b></div>
+          <div class="irow"><span>健康度 SOH</span><b class="g">97.5%</b></div>
+          <div class="irow"><span>总电压</span><b>786.4 V</b></div>
+          <div class="irow"><span>单体电压</span><b>3.06 ~ 3.85 V</b></div>
+          <div class="irow"><span>温差</span><b class="o">5.8 ℃</b></div>
+        </div>
+
+        <div class="infocard aux status">
+          <div class="ic-head"><b>柜体状态</b><span>正常</span></div>
+          <div class="irow"><span>柜门状态</span><b>关闭</b></div>
+          <div class="irow"><span>消防系统</span><b class="g">正常</b></div>
+          <div class="irow"><span>安防状态</span><b class="g">正常</b></div>
+          <div class="irow"><span>环境状态</span><b class="g">在线</b></div>
+        </div>
+
+        <div class="infocard pcs">
+          <div class="ic-head"><b>PCS · 功率转换</b><span>运行</span></div>
+          <div class="irow"><span>实时功率</span><b class="c">73.5 kW</b></div>
+          <div class="irow"><span>交流电压</span><b>400.0 V</b></div>
+          <div class="irow"><span>直流电压</span><b>754.1 V</b></div>
+          <div class="irow"><span>工作模式</span><b>并网充电</b></div>
+          <div class="irow"><span>模块温度</span><b class="o">42.5 ℃</b></div>
+        </div>
+
+        <div class="infocard aux ops">
+          <div class="ic-head"><b>柜体运行概览</b><span>充电中</span></div>
+          <div class="irow"><span>充电功率</span><b class="o">73.5 kW</b></div>
+          <div class="irow"><span>放电功率</span><b>0.0 kW</b></div>
+          <div class="irow"><span>柜体温度</span><b class="g">33.5 ℃</b></div>
+          <div class="irow"><span>活动告警</span><b class="g">0 条</b></div>
+        </div>
+
+        <div class="infocard aux link">
+          <div class="ic-head"><b>通信链路</b><span>全在线</span></div>
+          <div class="irow"><span>EMP 云平台</span><b class="g">在线</b></div>
+          <div class="irow"><span>BMS 通信</span><b class="g">正常</b></div>
+          <div class="irow"><span>PCS 通信</span><b class="g">正常</b></div>
+          <div class="irow"><span>液冷通信</span><b class="g">正常</b></div>
+        </div>
+
+        <div class="infocard cool">
+          <div class="ic-head"><b>液冷 · 热管理</b><span>正常</span></div>
+          <div class="irow"><span>进口温度</span><b>18.4 ℃</b></div>
+          <div class="irow"><span>出口温度</span><b>26.1 ℃</b></div>
+          <div class="irow"><span>进口压力</span><b>0.42 MPa</b></div>
+          <div class="irow"><span>出口压力</span><b>0.35 MPa</b></div>
+          <div class="irow"><span>运行模式</span><b class="g">自循环</b></div>
+        </div>
+      </div>
+
+      <div class="powerchart">
+        <div class="panel-head" style="margin-bottom:6px"><div><div class="panel-title">实时功率曲线</div><div class="panel-sub">Realtime power · 近 1 小时</div></div><span class="live"><i class="dot"></i>LIVE</span></div>
+        <div class="chartbox" style="min-height:88px">
+          <svg viewBox="0 0 600 80" preserveAspectRatio="none">
+            <g stroke="rgba(95,178,214,.13)" stroke-width="1"><line x1="0" y1="18" x2="600" y2="18"/><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="62" x2="600" y2="62"/></g>
+            <path d="M0 66 L50 60 L100 52 L150 56 L200 44 L250 38 L300 42 L350 30 L400 34 L450 24 L500 28 L550 20 L600 18 L600 80 L0 80 Z" fill="rgba(45,211,194,.12)"/>
+            <polyline points="0,66 50,60 100,52 150,56 200,44 250,38 300,42 350,30 400,34 450,24 500,28 550,20 600,18" fill="none" stroke="#29d4c6" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="legend" style="margin-top:5px"><span><i style="background:#29d4c6"></i>实时功率 kW</span><span>当前 73.5 kW</span><span>峰值 96.8 kW</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col rightcol">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">电芯运行参数</div><div class="panel-sub">Cell parameters</div></div><span class="tiny">最高 / 最低</span></div>
+      <div class="kv"><span>单芯最高电压</span><b class="c">3.85 V</b></div>
+      <div class="kv"><span>单体最低电压</span><b>3.06 V</b></div>
+      <div class="kv"><span>电芯最高温度</span><b class="o">39.7 ℃</b></div>
+      <div class="kv"><span>电芯最低温度</span><b>33.9 ℃</b></div>
+      <div class="kv"><span>温差</span><b class="c">5.8 ℃</b></div>
+      <div class="tempband"></div>
+      <div class="templabels"><span>33.9℃</span><span>36.8℃</span><span>39.7℃</span></div>
+    </div>
+
+    <div class="panel" style="flex:1;min-height:160px">
+      <div class="panel-head"><div><div class="panel-title">功率与温度趋势</div><div class="panel-sub">Power / temperature trend</div></div><span class="tiny">近 10 小时</span></div>
+      <div class="chartbox" style="min-height:110px">
+        <svg viewBox="0 0 280 150" preserveAspectRatio="none">
+          <g stroke="rgba(95,178,214,.13)" stroke-width="1"><line x1="0" y1="26" x2="280" y2="26"/><line x1="0" y1="62" x2="280" y2="62"/><line x1="0" y1="98" x2="280" y2="98"/><line x1="0" y1="134" x2="280" y2="134"/></g>
+          <polyline points="0,118 34,108 68,96 102,72 136,58 170,50 204,42 238,54 280,46" fill="none" stroke="#29d4c6" stroke-width="2" stroke-linejoin="round"/>
+          <polyline points="0,76 34,72 68,70 102,66 136,60 170,56 204,52 238,58 280,54" fill="none" stroke="#f6bd5b" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="legend"><span><i style="background:#29d4c6"></i>实时功率 kW</span><span><i style="background:#f6bd5b"></i>电芯温度 ℃</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">近期运行事件</div><div class="panel-sub">Recent events</div></div><span class="tiny">最近 24 小时</span></div>
+      <div class="event"><time>10:22</time><p>储能柜进入充电模式，功率 146.3 kW</p><span class="tag">正常</span></div>
+      <div class="event"><time>09:48</time><p>液冷系统自循环切换完成</p><span class="tag">完成</span></div>
+      <div class="event"><time>08:16</time><p>电芯温差高告警，阈值 8.0 ℃</p><span class="tag w">告警</span></div>
+      <div class="event"><time>07:31</time><p>PCS 并网状态恢复，电压 400 V</p><span class="tag">正常</span></div>
+      <div class="event"><time>06:05</time><p>BMS 自检通过，无活动故障</p><span class="tag">正常</span></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  function now(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')}
+  function tick(){var d=new Date();var w=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];document.getElementById('dateText').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+w;document.getElementById('timeText').textContent=now()}
+  tick();setInterval(tick,1000);
+  var t=document.getElementById('toast');
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-toast]');if(!b)return;t.textContent=b.dataset.toast;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2000)});
+})();
+</script>
+</body>
+</html>

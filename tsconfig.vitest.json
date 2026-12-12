@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.app.json",
+
+  // Override to include only test files and clear exclusions.
+  // Application code imported in tests is automatically included via module resolution
+  // （如 device.spec → api/test → utils/request），需与 app 项目看到一致的全局声明与 lib：
+  // auto-imports.d.ts 提供 ElMessage 等自动导入全局；lib 含 ES2022（Error.cause）与 DOM。
+  "include": ["src/**/__tests__/*", "env.d.ts", "auto-imports.d.ts"],
+  "exclude": [],
+
+  "compilerOptions": {
+    // Vitest 跑在 jsdom 环境，与 app 一致的 lib；types 额外带 node / jsdom
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "jsdom"],
+
+    // `vue-tsc --build` produces a .tsbuildinfo file for incremental type-checking.
+    // Specified here to keep it out of the root directory.
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo"
+  }
+}
